@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Recetario Médico Digital - BPV Quality Systems by Softborbt</title>
   
-  <link rel="icon" type="image/png" href="https://github.com/softborbt/softborbt-web/blob/main/logo.png?raw=true">
-  <link rel="apple-touch-icon" href="https://github.com/softborbt/softborbt-web/blob/main/logo.png?raw=true">
+  <link rel="icon" type="image/png" href="https://github.com/softborbt/softborbt-web/blob/main/BPV1x1.png?raw=true">
+  <link rel="apple-touch-icon" href="https://github.com/softborbt/softborbt-web/blob/main/BPV1x1.png?raw=true">
   <meta name="theme-color" content="#0f172a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Softborbt Recetas">
@@ -20,7 +20,7 @@
       "background_color": "#0f172a",
       "theme_color": "#0f172a",
       "icons": [{
-        "src": "https://github.com/softborbt/softborbt-web/blob/main/logo.png?raw=true",
+        "src": "https://github.com/softborbt/softborbt-web/blob/main/BPV1x1.png?raw=true",
         "sizes": "192x192",
         "type": "image/png"
       }]
@@ -98,7 +98,7 @@
   <div id="loginSection" class="min-h-screen flex flex-col md:flex-row">
     <div class="md:w-1/2 bg-slate-900 flex flex-col justify-between p-8 border-b md:border-b-0 md:border-r border-slate-800 relative overflow-hidden">
       <div class="relative z-10 flex items-center space-x-3">
-        <img src="https://github.com/softborbt/softborbt-web/blob/main/logo.png?raw=true" alt="BPV Quality Systems by Softborbt Logo" class="h-12 w-auto max-w-[110px] rounded-lg object-contain bg-white p-1 shadow">
+        <img src="https://github.com/softborbt/softborbt-clientes/blob/main/BPV_LOGO.png?raw=true" alt="BPV Quality Systems by Softborbt Logo" class="h-12 w-auto max-w-[110px] rounded-lg object-contain bg-white p-1 shadow">
         <div>
           <h2 class="text-lg font-bold text-white tracking-wide">BPV QUALITY SYSTEMS BY SOFTBORBT</h2>
           <p class="text-xs text-blue-400 font-medium">Consultoría especializada en auditoría y control documental</p>
@@ -123,7 +123,7 @@
       <div class="w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-2xl p-8 shadow-2xl space-y-6">
         
         <div class="text-center space-y-2">
-          <img src="https://github.com/softborbt/softborbt-web/blob/main/logo.png?raw=true" alt="Softborbt Logo" class="h-16 w-auto max-w-[160px] mx-auto rounded-xl bg-white p-2 object-contain shadow-lg">
+          <img src="https://github.com/softborbt/softborbt-clientes/blob/main/BPV_LOGO.png?raw=true" alt="Softborbt Logo" class="h-16 w-auto max-w-[160px] mx-auto rounded-xl bg-white p-2 object-contain shadow-lg">
           <h2 class="text-2xl font-extrabold text-white tracking-wide">SOFTBORBT</h2>
           <p class="text-xs text-slate-400">Plataforma de Gestión Documental</p>
         </div>
@@ -570,6 +570,7 @@
 
   <script>
     const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwlNy2qqBBh95bN3On1Ldw-bMuiydUNRCAxgbiZDx9NgpWrn6b50lWMeO42zChu50r1Ww/exec";
+    const DEFAULT_BPV_LOGO_URL = "https://github.com/softborbt/softborbt-clientes/blob/main/BPV.png?raw=true";
 
     let currentEmpresa = null;
     let currentUser = null;
@@ -674,8 +675,9 @@
           document.getElementById('empresaNombreDisplay').innerText = nombreMostrar;
 
           const logoImg = document.getElementById('empresaLogoDisplay');
-          if (currentEmpresa.logoUrl) {
-            logoImg.src = currentEmpresa.logoUrl;
+          const logoAUsar = currentEmpresa.logoUrl || DEFAULT_BPV_LOGO_URL;
+          if (logoAUsar) {
+            logoImg.src = logoAUsar;
             logoImg.classList.remove('hidden');
           } else {
             logoImg.classList.add('hidden');
@@ -835,7 +837,7 @@
       currentUser = user;
       const cfg = currentEmpresa.config || {};
       const nombreEmpresa = cfg.razonSocial || currentEmpresa.nombre;
-      const logoEmpresa = cfg.logoGithub || currentEmpresa.logoUrl;
+      const logoEmpresa = cfg.logoGithub || currentEmpresa.logoUrl || DEFAULT_BPV_LOGO_URL;
 
       document.getElementById('appHeaderTitle').innerText = nombreEmpresa.toUpperCase();
 
@@ -1102,7 +1104,7 @@
           clientSheetId: currentEmpresa.clientSheetId,
           idCarpeta: extraerDriveId(cfg.idCarpeta),
           empresaNombre: cfg.razonSocial || currentEmpresa.nombre,
-          empresaLogo: cfg.logoGithub || currentEmpresa.logoUrl,
+          empresaLogo: cfg.logoGithub || currentEmpresa.logoUrl || DEFAULT_BPV_LOGO_URL,
           empresaCorreo: cfg.correoContacto || currentEmpresa.correo,
           empresaCelular: cfg.celular || "",
           empresaDireccion: cfg.direccion || "",
