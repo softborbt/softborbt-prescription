@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Recetario Médico Digital - BPV Quality Systems by Softborbt</title>
   
-  <link rel="icon" type="image/png" href="https://github.com/softborbt/softborbt-web/blob/main/BPV1x1.png?raw=true">
-  <link rel="apple-touch-icon" href="https://github.com/softborbt/softborbt-web/blob/main/BPV1x1.png?raw=true">
+  <link rel="icon" type="image/png" href="https://github.com/softborbt/softborbt-clientes/blob/main/BPV1x1.png?raw=true">
+  <link rel="apple-touch-icon" href="https://github.com/softborbt/softborbt-clientes/blob/main/BPV1x1.png?raw=true">
   <meta name="theme-color" content="#0f172a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Softborbt Recetas">
@@ -20,7 +20,7 @@
       "background_color": "#0f172a",
       "theme_color": "#0f172a",
       "icons": [{
-        "src": "https://github.com/softborbt/softborbt-web/blob/main/BPV1x1.png?raw=true",
+        "src": "https://github.com/softborbt/softborbt-clientes/blob/main/BPV1x1.png?raw=true",
         "sizes": "192x192",
         "type": "image/png"
       }]
@@ -328,7 +328,7 @@
 
       <div class="flex justify-end space-x-2">
         <button type="button" onclick="cerrarFirmaModal()" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">Cancelar</button>
-        <button type="button" onclick="validarYGenerarQR()" class="px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-xs text-white font-semibold">Validar y Firmar</button>
+        <button type="button" id="btnValidarFirma" onclick="validarYGenerarQR()" class="px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-xs text-white font-semibold">Validar y Firmar</button>
       </div>
     </div>
   </div>
@@ -569,7 +569,7 @@
   </div>
 
   <script>
-    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwlNy2qqBBh95bN3On1Ldw-bMuiydUNRCAxgbiZDx9NgpWrn6b50lWMeO42zChu50r1Ww/exec";
+    const API_PROXY_URL = "/api";
     const DEFAULT_BPV_LOGO_URL = "https://github.com/softborbt/softborbt-clientes/blob/main/BPV.png?raw=true";
 
     let currentEmpresa = null;
@@ -648,7 +648,7 @@
       btn.disabled = true;
       btn.innerText = "Buscando empresa...";
 
-      fetch(`${GAS_WEBAPP_URL}?action=validarEmpresa&correo=${encodeURIComponent(correoInput)}`, { redirect: "follow" })
+      fetch(`${API_PROXY_URL}?action=validarEmpresa&correo=${encodeURIComponent(correoInput)}`, { redirect: "follow" })
         .then(res => res.json())
         .then(data => {
           btn.disabled = false;
@@ -719,44 +719,31 @@
       btn.disabled = true;
       btn.innerText = "Validando...";
 
-      const url = `${GAS_WEBAPP_URL}?action=getResponsables&clientSheetId=${encodeURIComponent(currentEmpresa.clientSheetId)}`;
-
-      fetch(url, { redirect: "follow" })
+      fetch(API_PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "login",
+          clientSheetId: currentEmpresa.clientSheetId,
+          cedula: cedulaInput,
+          password: passInput
+        })
+      })
         .then(res => res.json())
-        .then(responsables => {
-          const user = responsables.find(r =>
-            String(r.cedula).trim().toUpperCase() === cedulaInput &&
-            String(r.password).trim() === passInput
-          );
+        .then(resData => {
+          btn.disabled = false;
+          btn.innerText = "Iniciar Sesión";
 
-          if (!user) {
-            showLoginError("⚠️ Cédula / Identificación o contraseña incorrecta.");
-            btn.disabled = false;
-            btn.innerText = "Iniciar Sesión";
+          if (!resData || (resData.status !== "SUCCESS" && resData.status !== "CHANGE_PASSWORD_REQUIRED")) {
+            showLoginError((resData && resData.message) || "⚠️ Cédula / Identificación o contraseña incorrecta.");
             return;
           }
 
-          if (user.acceso.toUpperCase() !== "ACTIVADO") {
-            showLoginError("⛔ Cuenta INACTIVA. Contacte al Departamento de RRHH.");
-            btn.disabled = false;
-            btn.innerText = "Iniciar Sesión";
-            return;
-          }
-
-          if (user.actualizacion.toUpperCase() === "PENDIENTE") {
-            currentUser = user;
+          if (resData.status === "CHANGE_PASSWORD_REQUIRED") {
+            currentUser = resData.user;
             const nombreEmp = (currentEmpresa.config && currentEmpresa.config.razonSocial) || currentEmpresa.nombre;
             document.getElementById('modalEmpresaNombre').innerText = nombreEmp;
             document.getElementById('modalFirstLogin').classList.remove('hidden');
-            btn.disabled = false;
-            btn.innerText = "Iniciar Sesión";
-            return;
-          }
-
-          if (user.actualizacion.toUpperCase() !== "ACTUALIZADO") {
-            showLoginError("⛔ Su usuario no tiene autorización activa.");
-            btn.disabled = false;
-            btn.innerText = "Iniciar Sesión";
             return;
           }
 
@@ -766,7 +753,7 @@
             localStorage.removeItem('rememberedCedula');
           }
 
-          iniciarSesionEnSistema(user);
+          iniciarSesionEnSistema(resData.user);
         })
         .catch(err => {
           console.error("Login fetch error:", err);
@@ -804,7 +791,7 @@
       btn.disabled = true;
       btn.innerText = "Guardando...";
 
-      fetch(GAS_WEBAPP_URL, {
+      fetch(API_PROXY_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
@@ -1048,22 +1035,52 @@
     function validarYGenerarQR() {
       const passEntered = document.getElementById('confirmFirmaPass').value.trim();
       const errBox = document.getElementById('firmaError');
+      const btnFirma = document.getElementById('btnValidarFirma');
 
-      if (!currentUser || passEntered !== currentUser.password) {
-        errBox.innerText = "❌ Contraseña incorrecta. No se puede firmar.";
+      if (!currentUser || !passEntered) {
+        errBox.innerText = "❌ Ingrese su contraseña para firmar.";
         errBox.classList.remove('hidden');
         return;
       }
 
-      const statusMsg = document.getElementById('statusMsg');
-      statusMsg.innerText = "⏳ Generando QR y validando firma...";
-      statusMsg.className = "text-xs font-medium text-amber-400";
+      btnFirma.disabled = true;
+      btnFirma.innerText = "Validando...";
 
-      cerrarFirmaModal();
+      fetch(API_PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "verifySignaturePassword",
+          clientSheetId: currentEmpresa.clientSheetId,
+          cedula: currentUser.cedula,
+          password: passEntered
+        })
+      })
+      .then(res => res.json())
+      .then(resData => {
+        btnFirma.disabled = false;
+        btnFirma.innerText = "Validar y Firmar";
 
-      setTimeout(() => {
+        if (!resData || resData.status !== "SUCCESS") {
+          errBox.innerText = (resData && resData.message) || "❌ Contraseña incorrecta. No se puede firmar.";
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        const statusMsg = document.getElementById('statusMsg');
+        statusMsg.innerText = "⏳ Generando QR y validando firma...";
+        statusMsg.className = "text-xs font-medium text-amber-400";
+
+        cerrarFirmaModal();
         generarFirmaQR();
-      }, 100);
+      })
+      .catch(err => {
+        console.error("Error validando firma:", err);
+        btnFirma.disabled = false;
+        btnFirma.innerText = "Validar y Firmar";
+        errBox.innerText = "❌ Error de conexión al validar firma.";
+        errBox.classList.remove('hidden');
+      });
     }
 
     function generarFirmaQR() {
@@ -1126,7 +1143,7 @@
           medicoCelular: String(document.getElementById('medicoCelular').value || "").trim()
         };
 
-        fetch(GAS_WEBAPP_URL, {
+        fetch(API_PROXY_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
@@ -1299,7 +1316,7 @@
       const isADMIN = currentUser.cedula.toUpperCase() === "ADMIN";
       titulo.innerText = isADMIN ? "📋 Historial General (Todas las Recetas - ADMIN)" : `📋 Mis Recetas Guardadas (Dr. ${currentUser.nombre})`;
 
-      const url = `${GAS_WEBAPP_URL}?action=getRecetas&clientSheetId=${encodeURIComponent(currentEmpresa.clientSheetId)}&userCedula=${encodeURIComponent(currentUser.cedula)}&_t=${new Date().getTime()}`;
+      const url = `${API_PROXY_URL}?action=getRecetas&clientSheetId=${encodeURIComponent(currentEmpresa.clientSheetId)}&userCedula=${encodeURIComponent(currentUser.cedula)}&_t=${new Date().getTime()}`;
 
       fetch(url, { redirect: "follow" })
         .then(res => res.json())
