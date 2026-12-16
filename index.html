@@ -3,24 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Recetario Médico Digital - Consultora Loormedic S.A.</title>
+  <title>Recetario Médico Digital - BPV Quality Systems by Softborbt</title>
   
-  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/softborbt/softborbt-clientes/refs/heads/main/loormedic1x1.png">
-  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/softborbt/softborbt-clientes/refs/heads/main/loormedic1x1.png">
+  <link rel="icon" type="image/png" href="https://github.com/softborbt/softborbt-web/blob/main/logo.png?raw=true">
+  <link rel="apple-touch-icon" href="https://github.com/softborbt/softborbt-web/blob/main/logo.png?raw=true">
   <meta name="theme-color" content="#0f172a">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Loormedic Recetas">
+  <meta name="apple-mobile-web-app-title" content="Softborbt Recetas">
 
   <script>
     const manifestJson = {
-      "name": "Loormedic Receta Digital",
+      "name": "Softborbt Receta Digital",
       "short_name": "RecetaApp",
       "start_url": "./",
       "display": "standalone",
       "background_color": "#0f172a",
       "theme_color": "#0f172a",
       "icons": [{
-        "src": "https://raw.githubusercontent.com/softborbt/softborbt-clientes/refs/heads/main/loormedic1x1.png",
+        "src": "https://github.com/softborbt/softborbt-web/blob/main/logo.png?raw=true",
         "sizes": "192x192",
         "type": "image/png"
       }]
@@ -38,7 +38,6 @@
   
   <style>
     .watermark {
-      background-image: url('https://raw.githubusercontent.com/softborbt/softborbt-clientes/refs/heads/main/logo-loormedic.png');
       background-repeat: no-repeat;
       background-position: center;
       background-size: 380px auto;
@@ -95,16 +94,14 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
 
-  <!-- LOGIN -->
+  <!-- LOGIN MULTIEMPRESA -->
   <div id="loginSection" class="min-h-screen flex flex-col md:flex-row">
     <div class="md:w-1/2 bg-slate-900 flex flex-col justify-between p-8 border-b md:border-b-0 md:border-r border-slate-800 relative overflow-hidden">
-      <div class="absolute inset-0 watermark opacity-10"></div>
-      
       <div class="relative z-10 flex items-center space-x-3">
-        <img src="https://raw.githubusercontent.com/softborbt/softborbt-clientes/refs/heads/main/loormedic1x1.png" alt="Loormedic Logo" class="h-12 w-12 rounded-lg object-contain bg-white p-1">
+        <img src="https://github.com/softborbt/softborbt-web/blob/main/logo.png?raw=true" alt="BPV Quality Systems by Softborbt Logo" class="h-12 w-auto max-w-[110px] rounded-lg object-contain bg-white p-1 shadow">
         <div>
-          <h2 class="text-lg font-bold text-white tracking-wide">CONSULTORA LOORMEDIC S.A.</h2>
-          <p class="text-xs text-blue-400 font-medium">Gestión Médica Institucional</p>
+          <h2 class="text-lg font-bold text-white tracking-wide">BPV QUALITY SYSTEMS BY SOFTBORBT</h2>
+          <p class="text-xs text-blue-400 font-medium">Consultoría especializada en auditoría y control documental</p>
         </div>
       </div>
 
@@ -118,49 +115,87 @@
       </div>
 
       <div class="relative z-10 text-xs text-slate-500">
-        &copy; 2026 Consultora Loormedic S.A. — Todos los derechos reservados.
+        &copy; 2026 BPV QUALITY SYSTEMS S.AS. — Todos los derechos reservados.
       </div>
     </div>
 
     <div class="md:w-1/2 bg-slate-950 flex items-center justify-center p-6 md:p-12">
-      <div class="w-full max-w-md space-y-6">
-        <div class="text-center md:text-left">
-          <div class="inline-block md:hidden mb-4">
-            <img src="https://raw.githubusercontent.com/softborbt/softborbt-clientes/refs/heads/main/loormedic1x1.png" alt="Loormedic Logo" class="h-16 w-16 mx-auto rounded-xl bg-white p-1 shadow-lg">
-          </div>
-          <h2 class="text-2xl font-bold text-white">Bienvenido a Consultora Loormedic S.A.</h2>
-          <p class="text-xs text-slate-400 mt-1">Ingrese su Cédula / Usuario y Contraseña para acceder.</p>
+      <div class="w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-2xl p-8 shadow-2xl space-y-6">
+        
+        <div class="text-center space-y-2">
+          <img src="https://github.com/softborbt/softborbt-web/blob/main/logo.png?raw=true" alt="Softborbt Logo" class="h-16 w-auto max-w-[160px] mx-auto rounded-xl bg-white p-2 object-contain shadow-lg">
+          <h2 class="text-2xl font-extrabold text-white tracking-wide">SOFTBORBT</h2>
+          <p class="text-xs text-slate-400">Plataforma de Gestión Documental</p>
         </div>
 
-        <form onsubmit="procesarLogin(event)" class="space-y-4">
+        <form id="formStepEmpresa" onsubmit="validarEmpresaPorCorreo(event)" class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Cédula / Usuario</label>
-            <input type="text" id="loginCedula" required placeholder="Ingrese cédula o usuario" class="w-full p-3 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm focus:outline-none focus:border-blue-500 transition">
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Ingrese su correo Institucional/Empresarial:</label>
+            <input type="email" id="empresaCorreoInput" required placeholder="correo@empresa.com" class="w-full p-3 rounded-lg bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-blue-500 transition">
+          </div>
+
+          <div class="flex items-center justify-between text-xs">
+            <label class="flex items-center text-slate-400 cursor-pointer">
+              <input type="checkbox" id="chkRecordarEmpresa" class="mr-2 rounded border-slate-800 text-blue-600 focus:ring-0 bg-slate-900">
+              Recordar mi correo / empresa
+            </label>
+          </div>
+
+          <p id="empresaError" class="text-xs font-medium text-rose-500 hidden"></p>
+
+          <button type="submit" id="btnValidarEmpresa" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 rounded-lg text-sm shadow-lg shadow-blue-600/20 transition flex items-center justify-center">
+            Entrar
+          </button>
+        </form>
+
+        <form id="formStepUsuario" onsubmit="procesarLogin(event)" class="space-y-4 hidden">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center space-x-3">
+            <img id="empresaLogoDisplay" src="" alt="Logo Empresa" class="h-11 w-11 rounded-lg object-contain bg-white p-1 hidden">
+            <div class="flex-1 min-w-0">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-blue-400">EMPRESA</span>
+              <p id="empresaNombreDisplay" class="text-sm font-bold text-white truncate">Consultora Loormedic S.A.</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Cédula / Identificación</label>
+            <input type="text" id="loginCedula" required placeholder="Ingrese cédula o usuario" class="w-full p-3 rounded-lg bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-blue-500 transition">
           </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Contraseña</label>
             <div class="relative">
-              <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full p-3 pr-10 rounded-lg bg-slate-900 border border-slate-800 text-white text-sm focus:outline-none focus:border-blue-500 transition">
+              <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full p-3 pr-10 rounded-lg bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-blue-500 transition">
               <button type="button" onclick="toggleEye('loginPassword', 'eyeIconLogin')" class="absolute right-3 top-3 text-slate-400 hover:text-white">
                 <span id="eyeIconLogin">👁️</span>
               </button>
             </div>
           </div>
 
-          <div class="flex items-center justify-between text-xs">
+          <div class="space-y-1.5 text-xs">
+            <label class="flex items-center text-slate-400 cursor-pointer">
+              <input type="checkbox" id="chkMantenerSesion" checked class="mr-2 rounded border-slate-800 text-blue-600 focus:ring-0 bg-slate-900">
+              Mantener sesión activa todo el día
+            </label>
             <label class="flex items-center text-slate-400 cursor-pointer">
               <input type="checkbox" id="chkRecordar" class="mr-2 rounded border-slate-800 text-blue-600 focus:ring-0 bg-slate-900">
-              Recordar usuario
+              Recordar mi cédula
             </label>
           </div>
 
           <p id="loginError" class="text-xs font-medium text-rose-500 hidden"></p>
 
-          <button type="submit" id="btnLogin" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 rounded-lg text-sm shadow-lg shadow-blue-600/20 transition flex items-center justify-center space-x-2">
-            <span>Iniciar Sesión</span>
+          <button type="submit" id="btnLogin" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-lg text-sm shadow-lg shadow-emerald-600/20 transition flex items-center justify-center">
+            Iniciar Sesión
           </button>
+
+          <div class="text-center pt-1">
+            <button type="button" onclick="cambiarEmpresa()" class="text-xs text-slate-400 hover:text-blue-400 transition">
+              ← Cambiar de correo / empresa
+            </button>
+          </div>
         </form>
+
       </div>
     </div>
   </div>
@@ -174,7 +209,7 @@
       </div>
       
       <p class="text-xs text-slate-300 bg-slate-800/80 p-3 rounded-lg border border-slate-700 leading-relaxed">
-        Esta contraseña será válida exclusivamente para firmar recetarios en <strong>Loormedic S.A.</strong>
+        Esta contraseña será válida exclusivamente para firmar recetarios en <strong id="modalEmpresaNombre">su institución</strong>.
       </p>
 
       <form onsubmit="guardarNuevaPassword(event)" class="space-y-3">
@@ -204,6 +239,42 @@
           Actualizar y Continuar
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL SELECCIÓN FORMATO EN BLANCO -->
+  <div id="modalFormatoBlanco" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 max-w-md w-full space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">📄 Seleccionar Formato en Blanco</h3>
+        <button onclick="cerrarModalFormatoBlanco()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+
+      <p class="text-xs text-slate-400">Elija el documento PDF configurado para su institución y descárguelo o ábralo:</p>
+
+      <div class="space-y-2.5">
+        <button type="button" onclick="descargarFormatoBlanco('normal')" class="w-full text-left p-3 rounded-lg bg-slate-950 hover:bg-indigo-950/50 border border-slate-800 hover:border-indigo-500 transition flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-white">ID FORMATO BLANCO</p>
+            <p class="text-[11px] text-slate-400">Recetario estándar en blanco (Columna H)</p>
+          </div>
+          <span class="text-xs bg-indigo-600 text-white px-2.5 py-1 rounded font-semibold">Descargar PDF</span>
+        </button>
+
+        <button type="button" onclick="descargarFormatoBlanco('antimicrobianos')" class="w-full text-left p-3 rounded-lg bg-slate-950 hover:bg-rose-950/40 border border-slate-800 hover:border-rose-500 transition flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-white">ID FORMATO BLANCO ANTIMICROBIANOS</p>
+            <p class="text-[11px] text-slate-400">Recetario en blanco para antimicrobianos (Columna I)</p>
+          </div>
+          <span class="text-xs bg-rose-600 text-white px-2.5 py-1 rounded font-semibold">Descargar PDF</span>
+        </button>
+      </div>
+
+      <p id="formatoBlancoError" class="text-xs font-medium text-rose-400 hidden"></p>
+
+      <div class="flex justify-end border-t border-slate-800 pt-3">
+        <button type="button" onclick="cerrarModalFormatoBlanco()" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">Cancelar</button>
+      </div>
     </div>
   </div>
 
@@ -266,24 +337,20 @@
   <div id="appSection" class="hidden min-h-screen p-2 md:p-6">
     <div class="main-card max-w-4xl mx-auto bg-slate-900 shadow-2xl rounded-xl p-6 md:p-8 border border-slate-800 relative overflow-hidden">
       
-      <div class="absolute inset-0 watermark opacity-5 pointer-events-none z-0"></div>
+      <div id="appWatermark" class="absolute inset-0 watermark opacity-5 pointer-events-none z-0"></div>
 
       <div class="relative z-10">
         
         <div class="flex flex-col sm:flex-row justify-between items-center border-b border-slate-800 pb-4 mb-4 gap-4">
           <div class="flex items-center space-x-4">
-            <img src="https://raw.githubusercontent.com/softborbt/softborbt-clientes/refs/heads/main/logo-loormedic.png" alt="Consultora Loormedic Logo" class="h-14 w-auto object-contain bg-white/10 p-1 rounded">
+            <img id="appHeaderLogo" src="" alt="Logo Empresa" class="h-14 w-auto object-contain bg-white/10 p-1 rounded hidden">
             <div>
-              <h1 class="text-xl md:text-2xl font-bold text-white leading-tight">CONSULTORA LOORMEDIC S.A.</h1>
+              <h1 id="appHeaderTitle" class="text-xl md:text-2xl font-bold text-white leading-tight">INSTITUCIÓN MÉDICA</h1>
               <p class="text-xs text-slate-400 font-medium">Receta Médica Digital — AM 00031-2020</p>
             </div>
           </div>
           
-          <div class="text-right text-xs text-slate-400 leading-tight hidden sm:block">
-            <div>info@loormedic.com</div>
-            <div>0986566332</div>
-            <div>Cdla. Vernaza Norte Mz7, Villa 19</div>
-            <div>Guayaquil - Ecuador</div>
+          <div id="appHeaderContact" class="text-right text-xs text-slate-400 leading-tight hidden sm:block">
           </div>
         </div>
 
@@ -305,7 +372,7 @@
 
         <div class="no-print flex flex-wrap justify-between items-center bg-slate-950 p-3 rounded-lg border border-slate-800 mb-4 gap-2">
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="imprimirFormatoEnBlanco()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded shadow transition">
+            <button type="button" onclick="abrirModalFormatoBlanco()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded shadow transition">
               📄 Imprimir Formato en Blanco
             </button>
             <button type="button" onclick="cargarHistorialRecetas()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-2 rounded shadow transition">
@@ -324,7 +391,6 @@
 
         <form id="recetaForm" onsubmit="enviarReceta(event)" class="space-y-4">
           
-          <!-- Sección 1 -->
           <div class="section-block bg-slate-950/60 p-4 rounded-lg border border-slate-800">
             <h2 class="font-semibold text-slate-200 text-sm mb-3 border-b border-slate-800 pb-1 flex items-center justify-between">
               <span>1. DATOS DEL PACIENTE Y PRESCRIPCIÓN</span>
@@ -378,7 +444,6 @@
             </div>
           </div>
 
-          <!-- Sección 2 -->
           <div class="section-block bg-slate-950/60 p-4 rounded-lg border border-slate-800">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-800 pb-2 mb-3 gap-2">
               <h2 class="font-semibold text-slate-200 text-sm">
@@ -412,7 +477,6 @@
             </div>
           </div>
 
-          <!-- Sección 3 -->
           <div class="section-block bg-slate-950/60 p-4 rounded-lg border border-slate-800">
             <h2 class="font-semibold text-slate-200 text-sm mb-2 border-b border-slate-800 pb-1">3. DATOS DEL ESPECIALISTA PRESCRIPTOR</h2>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
@@ -435,7 +499,6 @@
             </div>
           </div>
 
-          <!-- Acciones y QR -->
           <div class="section-block flex flex-col md:flex-row items-center justify-between bg-slate-950 p-4 rounded-lg border border-slate-800 gap-4">
             <div class="no-print space-y-2 w-full md:w-auto">
               <div class="flex flex-wrap gap-2">
@@ -506,9 +569,9 @@
   </div>
 
   <script>
-    // URL desplegada del script
-    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyHF_ZdPl3-qLfIe2_RgIZQe_Y4oHVUlqlMPTnAYufvjYN5nlDsRo25RMENgOnq8Rjt9A/exec";
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwlNy2qqBBh95bN3On1Ldw-bMuiydUNRCAxgbiZDx9NgpWrn6b50lWMeO42zChu50r1Ww/exec";
 
+    let currentEmpresa = null;
     let currentUser = null;
     let deferredPrompt = null;
     let currentSavedPdfUrl = null;
@@ -546,11 +609,18 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      const savedEmpresaCorreo = localStorage.getItem('rememberedEmpresaCorreo');
+      if (savedEmpresaCorreo) {
+        document.getElementById('empresaCorreoInput').value = savedEmpresaCorreo;
+        document.getElementById('chkRecordarEmpresa').checked = true;
+      }
+
       const savedCedula = localStorage.getItem('rememberedCedula');
       if (savedCedula) {
         document.getElementById('loginCedula').value = savedCedula;
         document.getElementById('chkRecordar').checked = true;
       }
+
       const hoy = new Date().toLocaleDateString('es-EC');
       document.getElementById('fechaPrescripcion').value = hoy;
     });
@@ -567,8 +637,77 @@
       }
     }
 
+    function validarEmpresaPorCorreo(e) {
+      e.preventDefault();
+      const correoInput = document.getElementById('empresaCorreoInput').value.trim().toLowerCase();
+      const errBox = document.getElementById('empresaError');
+      const btn = document.getElementById('btnValidarEmpresa');
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerText = "Buscando empresa...";
+
+      fetch(`${GAS_WEBAPP_URL}?action=validarEmpresa&correo=${encodeURIComponent(correoInput)}`, { redirect: "follow" })
+        .then(res => res.json())
+        .then(data => {
+          btn.disabled = false;
+          btn.innerText = "Entrar";
+
+          if (data.status !== "SUCCESS") {
+            errBox.innerText = data.message || "⚠️ No se pudo validar la empresa.";
+            errBox.classList.remove('hidden');
+            return;
+          }
+
+          if (document.getElementById('chkRecordarEmpresa').checked) {
+            localStorage.setItem('rememberedEmpresaCorreo', correoInput);
+          } else {
+            localStorage.removeItem('rememberedEmpresaCorreo');
+          }
+
+          currentEmpresa = data.empresa;
+
+          const nombreMostrar = (currentEmpresa.config && currentEmpresa.config.razonSocial)
+            ? currentEmpresa.config.razonSocial
+            : currentEmpresa.nombre;
+
+          document.getElementById('empresaNombreDisplay').innerText = nombreMostrar;
+
+          const logoImg = document.getElementById('empresaLogoDisplay');
+          if (currentEmpresa.logoUrl) {
+            logoImg.src = currentEmpresa.logoUrl;
+            logoImg.classList.remove('hidden');
+          } else {
+            logoImg.classList.add('hidden');
+          }
+
+          document.getElementById('formStepEmpresa').classList.add('hidden');
+          document.getElementById('formStepUsuario').classList.remove('hidden');
+        })
+        .catch(err => {
+          console.error("Error validando empresa:", err);
+          errBox.innerText = "❌ Error de conexión con el servidor maestro.";
+          errBox.classList.remove('hidden');
+          btn.disabled = false;
+          btn.innerText = "Entrar";
+        });
+    }
+
+    function cambiarEmpresa() {
+      currentEmpresa = null;
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('formStepUsuario').classList.add('hidden');
+      document.getElementById('formStepEmpresa').classList.remove('hidden');
+    }
+
     function procesarLogin(e) {
       e.preventDefault();
+      if (!currentEmpresa || !currentEmpresa.clientSheetId) {
+        cambiarEmpresa();
+        return;
+      }
+
       const cedulaInput = document.getElementById('loginCedula').value.trim().toUpperCase();
       const passInput = document.getElementById('loginPassword').value.trim();
       const errBox = document.getElementById('loginError');
@@ -578,37 +717,41 @@
       btn.disabled = true;
       btn.innerText = "Validando...";
 
-      fetch(`${GAS_WEBAPP_URL}?action=getResponsables`, { redirect: "follow" })
+      const url = `${GAS_WEBAPP_URL}?action=getResponsables&clientSheetId=${encodeURIComponent(currentEmpresa.clientSheetId)}`;
+
+      fetch(url, { redirect: "follow" })
         .then(res => res.json())
         .then(responsables => {
-          const user = responsables.find(r => 
-            String(r.cedula).trim().toUpperCase() === cedulaInput && 
+          const user = responsables.find(r =>
+            String(r.cedula).trim().toUpperCase() === cedulaInput &&
             String(r.password).trim() === passInput
           );
 
           if (!user) {
-            showLoginError("⚠️ Cédula / Usuario o contraseña incorrecta.");
+            showLoginError("⚠️ Cédula / Identificación o contraseña incorrecta.");
             btn.disabled = false;
             btn.innerText = "Iniciar Sesión";
             return;
           }
 
-          if (user.acceso !== "ACTIVADO") {
+          if (user.acceso.toUpperCase() !== "ACTIVADO") {
             showLoginError("⛔ Cuenta INACTIVA. Contacte al Departamento de RRHH.");
             btn.disabled = false;
             btn.innerText = "Iniciar Sesión";
             return;
           }
 
-          if (user.actualizacion === "PENDIENTE") {
+          if (user.actualizacion.toUpperCase() === "PENDIENTE") {
             currentUser = user;
+            const nombreEmp = (currentEmpresa.config && currentEmpresa.config.razonSocial) || currentEmpresa.nombre;
+            document.getElementById('modalEmpresaNombre').innerText = nombreEmp;
             document.getElementById('modalFirstLogin').classList.remove('hidden');
             btn.disabled = false;
             btn.innerText = "Iniciar Sesión";
             return;
           }
 
-          if (user.actualizacion !== "ACTUALIZADO") {
+          if (user.actualizacion.toUpperCase() !== "ACTUALIZADO") {
             showLoginError("⛔ Su usuario no tiene autorización activa.");
             btn.disabled = false;
             btn.innerText = "Iniciar Sesión";
@@ -625,7 +768,7 @@
         })
         .catch(err => {
           console.error("Login fetch error:", err);
-          showLoginError("❌ Error de conexión al servidor. Intente de nuevo.");
+          showLoginError("❌ Error de conexión al repositorio del cliente.");
           btn.disabled = false;
           btn.innerText = "Iniciar Sesión";
         });
@@ -661,29 +804,65 @@
 
       fetch(GAS_WEBAPP_URL, {
         method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
           action: "updatePassword",
+          clientSheetId: currentEmpresa.clientSheetId,
           cedula: currentUser.cedula,
           newPassword: p1
         })
-      }).then(() => {
-        alert("¡Contraseña actualizada con éxito! Ingrese con su nueva clave.");
-        location.reload();
-      }).catch(err => {
-        alert("Error al actualizar la contraseña.");
+      })
+      .then(res => res.json())
+      .then(resData => {
+        if (resData && resData.status === "SUCCESS") {
+          alert("¡Contraseña actualizada con éxito! Ingrese con su nueva clave.");
+          location.reload();
+        } else {
+          errBox.innerText = resData.message || "❌ Error al actualizar la contraseña.";
+          errBox.classList.remove('hidden');
+          btn.disabled = false;
+          btn.innerText = "Actualizar y Continuar";
+        }
+      })
+      .catch(err => {
+        alert("Error de conexión al actualizar la contraseña.");
         btn.disabled = false;
+        btn.innerText = "Actualizar y Continuar";
       });
     }
 
     function iniciarSesionEnSistema(user) {
       currentUser = user;
-      
+      const cfg = currentEmpresa.config || {};
+      const nombreEmpresa = cfg.razonSocial || currentEmpresa.nombre;
+      const logoEmpresa = cfg.logoGithub || currentEmpresa.logoUrl;
+
+      document.getElementById('appHeaderTitle').innerText = nombreEmpresa.toUpperCase();
+
+      const headerLogo = document.getElementById('appHeaderLogo');
+      const watermarkDiv = document.getElementById('appWatermark');
+      if (logoEmpresa) {
+        headerLogo.src = logoEmpresa;
+        headerLogo.classList.remove('hidden');
+        watermarkDiv.style.backgroundImage = `url('${logoEmpresa}')`;
+      } else {
+        headerLogo.classList.add('hidden');
+        watermarkDiv.style.backgroundImage = 'none';
+      }
+
+      const contactLines = [];
+      if (cfg.correoContacto) contactLines.push(`<div>${cfg.correoContacto}</div>`);
+      if (cfg.celular) contactLines.push(`<div>${cfg.celular}</div>`);
+      if (cfg.direccion) contactLines.push(`<div>${cfg.direccion}</div>`);
+      if (cfg.region) contactLines.push(`<div>${cfg.region}</div>`);
+      document.getElementById('appHeaderContact').innerHTML = contactLines.join('');
+
       document.getElementById('loginSection').classList.add('hidden');
       document.getElementById('appSection').classList.remove('hidden');
 
-      const tituloUsuario = user.cedula.toUpperCase() === "ADMIN" ? `Bienvenido ADMIN: ${user.nombre}` : `Bienvenido Dr. ${user.nombre}`;
+      const tituloUsuario = user.cedula.toUpperCase() === "ADMIN"
+        ? `Bienvenido ADMIN: ${user.nombre}`
+        : `Bienvenido Dr. ${user.nombre}`;
       document.getElementById('welcomeDoctorText').innerText = tituloUsuario;
       document.getElementById('medicoNombre').value = user.nombre;
       document.getElementById('medicoEspecialidad').value = user.cargoEsp;
@@ -704,18 +883,54 @@
       }
     }
 
+    function abrirModalFormatoBlanco() {
+      document.getElementById('formatoBlancoError').classList.add('hidden');
+      document.getElementById('modalFormatoBlanco').classList.remove('hidden');
+    }
+
+    function cerrarModalFormatoBlanco() {
+      document.getElementById('modalFormatoBlanco').classList.add('hidden');
+    }
+
+    function extraerDriveId(rawValue) {
+      if (!rawValue) return "";
+      const str = String(rawValue).trim();
+      const matchD = str.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (matchD && matchD[1]) return matchD[1];
+      const matchId = str.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (matchId && matchId[1]) return matchId[1];
+      return str;
+    }
+
+    function descargarFormatoBlanco(tipo) {
+      const cfg = (currentEmpresa && currentEmpresa.config) || {};
+      const errBox = document.getElementById('formatoBlancoError');
+      errBox.classList.add('hidden');
+
+      const rawId = tipo === "antimicrobianos"
+        ? cfg.idFormatoAntimicrobianos
+        : cfg.idFormatoBlanco;
+
+      const fileId = extraerDriveId(rawId);
+
+      if (!fileId) {
+        errBox.innerText = tipo === "antimicrobianos"
+          ? "⚠️ No hay ID configurado en ID FORMATO BLANCO ANTIMICROBIANOS (Celda I2 de CONFIG)."
+          : "⚠️ No hay ID configurado en ID FORMATO BLANCO (Celda H2 de CONFIG).";
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const downloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
+      window.open(downloadUrl, '_blank');
+      cerrarModalFormatoBlanco();
+    }
+
     function abrirModalCie() {
       const diagVal = document.getElementById('pacienteDiagnostico').value.trim();
       const searchInput = document.getElementById('cieSearchInput');
-      
-      if (diagVal) {
-        searchInput.value = diagVal;
-      } else {
-        searchInput.value = '';
-      }
-      
+      searchInput.value = diagVal || '';
       document.getElementById('modalCieSearch').classList.remove('hidden');
-      
       if (diagVal) {
         ejecutarBusquedaCie();
       } else {
@@ -758,7 +973,6 @@
 
       try {
         const queryEn = await traducirTexto(query, "es|en");
-
         const apiUrl = `https://clinicaltables.nlm.nih.gov/api/icd10cm/v3/search?terms=${encodeURIComponent(queryEn)}&sf=code,name&maxList=12`;
         const res = await fetch(apiUrl);
         const data = await res.json();
@@ -780,9 +994,7 @@
         for (let i = 0; i < codes.length; i++) {
           const code = codes[i];
           const nameEn = details[i] ? details[i][1] : 'Diagnóstico Clínico';
-          
           const nameEs = await traducirTexto(nameEn, "en|es");
-          
           html += `
             <div onclick="seleccionarCodigoCie('${code}', '${escapeQuotes(nameEs)}')" class="p-2 hover:bg-blue-900/40 rounded cursor-pointer border border-slate-800 flex justify-between items-center transition group">
               <div>
@@ -858,8 +1070,9 @@
       const cedulaMedico = String(currentUser.cedula);
       const fecha = document.getElementById('fechaPrescripcion').value;
       const tieneAntimicrobianos = document.getElementById('chkAntimicrobiano').checked ? "SI" : "NO";
+      const nombreEmpresa = (currentEmpresa.config && currentEmpresa.config.razonSocial) || currentEmpresa.nombre;
 
-      const payloadQR = `FIRMADO POR: ${medico} | Especialidad: ${especialidad} | Reg. MSP: ${cedulaMedico} | ANTIMICROBIANOS: ${tieneAntimicrobianos} | RAZON: Receta Medica aprobada por LOORMEDIC S.A | LOCALIZACION: GUAYAQUIL | FECHA: ${fecha}`;
+      const payloadQR = `FIRMADO POR: ${medico} | Especialidad: ${especialidad} | Reg. MSP: ${cedulaMedico} | ANTIMICROBIANOS: ${tieneAntimicrobianos} | RAZON: Receta Medica aprobada por ${nombreEmpresa} | FECHA: ${fecha}`;
 
       const qrContainer = document.getElementById('qrContainer');
       const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(payloadQR)}`;
@@ -878,16 +1091,22 @@
 
     function obtenerQRBase64() {
       const img = document.getElementById('imgQRGenerated');
-      if (img && img.src) {
-        return img.src;
-      }
-      return "";
+      return (img && img.src) ? img.src : "";
     }
 
     function guardarRecetaPromesa() {
+      const cfg = currentEmpresa.config || {};
       return new Promise((resolve, reject) => {
         const payload = {
           action: "saveReceta",
+          clientSheetId: currentEmpresa.clientSheetId,
+          idCarpeta: extraerDriveId(cfg.idCarpeta),
+          empresaNombre: cfg.razonSocial || currentEmpresa.nombre,
+          empresaLogo: cfg.logoGithub || currentEmpresa.logoUrl,
+          empresaCorreo: cfg.correoContacto || currentEmpresa.correo,
+          empresaCelular: cfg.celular || "",
+          empresaDireccion: cfg.direccion || "",
+          empresaRegion: cfg.region || "Ecuador",
           fechaPrescripcion: document.getElementById('fechaPrescripcion').value,
           pacienteNombre: document.getElementById('pacienteNombre').value,
           pacienteCedula: String(document.getElementById('pacienteCedula').value).trim(),
@@ -916,7 +1135,7 @@
             currentSavedPdfUrl = resData.pdfUrl;
             resolve(resData.pdfUrl);
           } else {
-            reject("No se recibió la URL del PDF generado.");
+            reject(resData.message || "No se recibió la URL del PDF generado.");
           }
         })
         .catch(err => reject(err));
@@ -941,9 +1160,7 @@
         const printWindow = window.open(pdfUrl, '_blank');
         if (printWindow) {
           printWindow.focus();
-          setTimeout(() => {
-            printWindow.print();
-          }, 1000);
+          setTimeout(() => { printWindow.print(); }, 1000);
         } else {
           alert("Por favor habilite las ventanas emergentes para abrir el PDF.");
         }
@@ -991,6 +1208,7 @@
           pdfUrl = await guardarRecetaPromesa();
         }
 
+        const nombreEmpresa = (currentEmpresa.config && currentEmpresa.config.razonSocial) || currentEmpresa.nombre;
         const paciente = document.getElementById('pacienteNombre').value.trim();
         const prescripcion = document.getElementById('prescripcionRx').value.trim();
         const indicaciones = document.getElementById('indicacionesRx').value.trim();
@@ -1001,7 +1219,7 @@
           notaAntimicrobianoWA = `\n\n⚠️ *NOTA IMPORTANTE:* Esta receta contiene antimicrobianos (vigencia máxima de *3 días*).`;
         }
 
-        const textoWA = `*CONSULTORA LOORMEDIC S.A.*\n*RECETA MÉDICA DIGITAL*\n\n` +
+        const textoWA = `*${nombreEmpresa.toUpperCase()}*\n*RECETA MÉDICA DIGITAL*\n\n` +
           `👤 *Paciente:* ${paciente}\n` +
           `📅 *Fecha:* ${document.getElementById('fechaPrescripcion').value}\n` +
           `🩺 *Diagnóstico:* ${document.getElementById('pacienteDiagnostico').value} (${document.getElementById('cieCodigo').value})\n\n` +
@@ -1027,11 +1245,6 @@
       }
     }
 
-    function imprimirFormatoEnBlanco() {
-      limpiarFormulario();
-      setTimeout(() => { window.print(); }, 150);
-    }
-
     function limpiarFormulario() {
       document.getElementById('pacienteNombre').value = '';
       document.getElementById('pacienteCedula').value = '';
@@ -1052,7 +1265,6 @@
 
     function enviarReceta(event) {
       event.preventDefault();
-
       if (!validarFormularioCompleto()) return;
 
       const statusMsg = document.getElementById('statusMsg');
@@ -1085,7 +1297,7 @@
       const isADMIN = currentUser.cedula.toUpperCase() === "ADMIN";
       titulo.innerText = isADMIN ? "📋 Historial General (Todas las Recetas - ADMIN)" : `📋 Mis Recetas Guardadas (Dr. ${currentUser.nombre})`;
 
-      const url = `${GAS_WEBAPP_URL}?action=getRecetas&userCedula=${encodeURIComponent(currentUser.cedula)}&_t=${new Date().getTime()}`;
+      const url = `${GAS_WEBAPP_URL}?action=getRecetas&clientSheetId=${encodeURIComponent(currentEmpresa.clientSheetId)}&userCedula=${encodeURIComponent(currentUser.cedula)}&_t=${new Date().getTime()}`;
 
       fetch(url, { redirect: "follow" })
         .then(res => res.json())
