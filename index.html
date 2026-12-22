@@ -845,10 +845,10 @@
       }
 
       const contactLines = [];
-      if (cfg.correoContacto) contactLines.push(`<div>${cfg.correoContacto}</div>`);
-      if (cfg.celular) contactLines.push(`<div>${cfg.celular}</div>`);
-      if (cfg.direccion) contactLines.push(`<div>${cfg.direccion}</div>`);
-      if (cfg.region) contactLines.push(`<div>${cfg.region}</div>`);
+      if (cfg.correoContacto) contactLines.push(`<div>${escapeHtmlCie(cfg.correoContacto)}</div>`);
+      if (cfg.celular) contactLines.push(`<div>${escapeHtmlCie(cfg.celular)}</div>`);
+      if (cfg.direccion) contactLines.push(`<div>${escapeHtmlCie(cfg.direccion)}</div>`);
+      if (cfg.region) contactLines.push(`<div>${escapeHtmlCie(cfg.region)}</div>`);
       document.getElementById('appHeaderContact').innerHTML = contactLines.join('');
 
       document.getElementById('loginSection').classList.add('hidden');
@@ -1015,26 +1015,131 @@
       }
     }
 
+    async function buscarCie10ViaWeb(diagnosticoTexto) {
+      const terminoOriginal = String(diagnosticoTexto || "").trim();
+      if (!terminoOriginal) return { code: "", source: "" };
+
+      const consultarClinicalTables = async (term) => {
+        const url = `https://clinicaltables.nlm.nih.gov/api/icd10cm/v3/search?sf=code,name&terms=${encodeURIComponent(term)}&maxList=5`;
+        const res = await fetch(url);
+        if (!res.ok) return "";
+        const data = await res.json();
+        if (Array.isArray(data) && Array.isArray(data[1]) && data[1].length > 0) {
+          return String(data[1][0] || "").trim().toUpperCase();
+        }
+        return "";
+      };
+
+      // 1. Intento directo en Clinical Tables (NLM)
+      try {
+        const matchDirecto = await consultarClinicalTables(terminoOriginal);
+        if (matchDirecto) {
+          return { code: matchDirecto, source: "Clinical Tables (NLM)" };
+        }
+      } catch (_) {
+        // Continúa al intento con traducción
+      }
+
+      // 2. Si no hubo match directo, traduce ES -> EN vía MyMemory y reintenta
+      try {
+        const trUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(terminoOriginal)}&langpair=es|en`;
+        const trRes = await fetch(trUrl);
+        if (trRes.ok) {
+          const trData = await trRes.json();
+          const terminoEn = trData && trData.responseData && trData.responseData.translatedText
+            ? String(trData.responseData.translatedText).trim()
+            : "";
+
+          if (terminoEn && terminoEn.toLowerCase() !== terminoOriginal.toLowerCase()) {
+            const matchTraducido = await consultarClinicalTables(terminoEn);
+            if (matchTraducido) {
+              return { code: matchTraducido, source: `Clinical Tables vía web ("${terminoEn}")` };
+            }
+          }
+        }
+      } catch (_) {
+        // Si falla la red o límite de MyMemory, se deja para ingreso manual
+      }
+
+      return { code: "", source: "" };
+    }
+
     async function seleccionarCodigoCie(code, name, cie10Sugerido = "") {
-      let cie10 = cie10Sugerido;
-      if (!cie10 && code) {
-        try {
-          const mapRes = await fetch(`${API_PROXY_URL}/cie11/map?code=${encodeURIComponent(code)}`);
-          const mapData = await mapRes.json();
-          if (mapData && mapData.cie10) cie10 = mapData.cie10;
-        } catch (_) {
-          // Deja editable el campo CIE-10 si no hay mapeo
+      const cie11Input = document.getElementById('cie11Codigo');
+      const cie10Input = document.getElementById('cie10Codigo');
+      const diagInput = document.getElementById('pacienteDiagnostico');
+      const statusMsg = document.getElementById('statusMsg');
+
+      const cleanCode = String(code || "").trim().toUpperCase();
+      const cleanTitle = String(name || "").trim();
+
+      // 1. Relleno inmediato de CIE-11 y Diagnóstico (si está vacío)
+      cie11Input.value = cleanCode;
+      if (!diagInput.value.trim() && cleanTitle) {
+        diagInput.value = cleanTitle;
+      }
+
+      cerrarCieModal();
+
+      // 2a. Si ya trae cie10Sugerido, se aplica al instante
+      if (cie10Sugerido && String(cie10Sugerido).trim()) {
+        cie10Input.value = String(cie10Sugerido).trim().toUpperCase();
+        statusMsg.innerText = `✅ CIE-11 (${cleanCode}) y CIE-10 (${cie10Input.value}) autocompletados.`;
+        statusMsg.className = "text-xs font-medium text-emerald-400";
+        return;
+      }
+
+      cie10Input.value = "";
+      statusMsg.innerText = "⏳ Buscando código CIE-10 homólogo...";
+      statusMsg.className = "text-xs font-medium text-amber-400";
+
+      // 2b. Consultar /api/cie11/map?code=... (incluye código base antes de '&' si es postcoordinado)
+      const candidatosMap = [];
+      if (cleanCode) {
+        candidatosMap.push(cleanCode);
+        if (cleanCode.includes("&")) {
+          const baseCode = cleanCode.split("&")[0].trim();
+          if (baseCode && !candidatosMap.includes(baseCode)) {
+            candidatosMap.push(baseCode);
+          }
         }
       }
 
-      document.getElementById('cie11Codigo').value = code || "";
-      document.getElementById('cie10Codigo').value = cie10 || "";
-
-      const diagInput = document.getElementById('pacienteDiagnostico');
-      if (!diagInput.value.trim()) {
-        diagInput.value = name;
+      for (const cand of candidatosMap) {
+        try {
+          const mapRes = await fetch(`${API_PROXY_URL}/cie11/map?code=${encodeURIComponent(cand)}`);
+          if (mapRes.ok) {
+            const mapData = await mapRes.json();
+            if (mapData && mapData.cie10) {
+              cie10Input.value = String(mapData.cie10).trim().toUpperCase();
+              statusMsg.innerText = `✅ CIE-10 (${cie10Input.value}) autocompletado desde mapeo local.`;
+              statusMsg.className = "text-xs font-medium text-emerald-400";
+              return;
+            }
+          }
+        } catch (_) {
+          // Si falla /api/cie11/map, continúa al siguiente candidato o búsqueda web
+        }
       }
-      cerrarCieModal();
+
+      // 2c. Si sigue vacío, consulta en internet (Clinical Tables + MyMemory ES->EN)
+      const terminoBusqueda = cleanTitle || diagInput.value.trim();
+      if (terminoBusqueda) {
+        statusMsg.innerText = "🌐 Buscando CIE-10 vía web...";
+        statusMsg.className = "text-xs font-medium text-cyan-400 animate-pulse";
+
+        const webResult = await buscarCie10ViaWeb(terminoBusqueda);
+        if (webResult.code) {
+          cie10Input.value = webResult.code;
+          statusMsg.innerText = `✅ CIE-10 (${webResult.code}) autocompletado desde ${webResult.source}. Verifique y edite si es necesario.`;
+          statusMsg.className = "text-xs font-medium text-emerald-400";
+          return;
+        }
+      }
+
+      // 3. Verificación visual final si no hubo match
+      statusMsg.innerText = `⚠️ CIE-11 (${cleanCode}) cargado. No se encontró CIE-10 automático; ingréselo manualmente.`;
+      statusMsg.className = "text-xs font-medium text-amber-400";
     }
 
     function obtenerCieCombinado() {
