@@ -115,7 +115,7 @@
       </div>
 
       <div class="relative z-10 text-xs text-slate-500">
-        &copy; 2026 BPV QUALITY SYSTEMS S.AS. — Todos los derechos reservados.
+        &copy; 2026 BPV QUALITY SYSTEMS S.A.S. — Todos los derechos reservados.
       </div>
     </div>
 
@@ -278,18 +278,18 @@
     </div>
   </div>
 
-  <!-- MODAL BÚSQUEDA CIE-10/CIE-11 -->
+  <!-- MODAL BÚSQUEDA CIE-11 -->
   <div id="modalCieSearch" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
     <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 max-w-lg w-full space-y-4 shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-        <h3 class="text-sm font-bold text-white flex items-center gap-2">🔍 Búsqueda de Código CIE-10 / CIE-11</h3>
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">🔍 Búsqueda de Código CIE-11</h3>
         <button onclick="cerrarCieModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
       </div>
 
       <div>
-        <label class="block text-xs font-medium text-slate-400 mb-1">Diagnóstico o Enfermedad a Consultar</label>
+        <label class="block text-xs font-medium text-slate-400 mb-1">Diagnóstico o Enfermedad a Consultar (CIE-11)</label>
         <div class="flex gap-2">
-          <input type="text" id="cieSearchInput" placeholder="Ej: Diabetes, Cefalea, Hipertensión..." class="w-full p-2 bg-slate-800 border border-slate-700 rounded text-xs text-white focus:outline-none focus:border-blue-500" onkeydown="if(event.key==='Enter'){ejecutarBusquedaCie();}">
+          <input type="text" id="cieSearchInput" placeholder="Ej: Diabetes, Cefalea, Hipertensión..." class="w-full p-2 bg-slate-800 border border-slate-700 rounded text-xs text-white focus:outline-none focus:border-blue-500" onkeydown="if(event.key==='Enter'){event.preventDefault(); ejecutarBusquedaCie();}">
           <button type="button" onclick="ejecutarBusquedaCie()" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 rounded text-xs font-semibold shadow transition flex items-center gap-1">
             🔍 Buscar
           </button>
@@ -299,7 +299,7 @@
       <div id="cieResultsStatus" class="text-xs font-medium text-slate-400"></div>
 
       <div class="max-h-60 overflow-y-auto border border-slate-800 rounded bg-slate-950 p-2 space-y-1" id="cieResultsContainer">
-        <p class="text-xs text-slate-500 text-center py-4">Escriba un diagnóstico arriba y presione "Buscar".</p>
+        <p class="text-xs text-slate-500 text-center py-4">Escriba un diagnóstico en CIE-11 arriba y presione "Buscar".</p>
       </div>
 
       <div class="flex justify-end border-t border-slate-800 pt-3">
@@ -381,7 +381,7 @@
           </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="abrirModalCie()" class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold px-3 py-2 rounded shadow transition flex items-center gap-1">
-              🔍 Buscar CIE-10/CIE-11
+              🔍 Buscar CIE-11
             </button>
             <button type="button" onclick="limpiarFormulario()" class="bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold px-3 py-2 rounded shadow transition">
               🧹 Limpiar
@@ -420,13 +420,13 @@
               </div>
 
               <div>
-                <label class="block text-xs font-medium text-slate-400">Código CIE-10 / CIE-11</label>
-                <input type="text" id="cieCodigo" placeholder="Ej: E78.2" class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900 text-white focus:outline-none focus:border-blue-500" required>
+                <label class="block text-xs font-medium text-slate-400">Código CIE-11</label>
+                <input type="text" id="cie11Codigo" placeholder="Ej: 5C78" class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900 text-white focus:outline-none focus:border-blue-500" required>
               </div>
 
-              <div class="md:col-span-2">
-                <label class="block text-xs font-medium text-slate-400">Diagnóstico / Descripción</label>
-                <input type="text" id="pacienteDiagnostico" placeholder="Ej: Hiperlipidemia mixta" class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900 text-white focus:outline-none focus:border-blue-500" required>
+              <div>
+                <label class="block text-xs font-medium text-slate-400">Código CIE-10 (Homólogo)</label>
+                <input type="text" id="cie10Codigo" placeholder="Ej: E78.2" class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900 text-white focus:outline-none focus:border-emerald-500">
               </div>
 
               <div>
@@ -435,6 +435,11 @@
                   <option value="Definitivo" selected>Definitivo</option>
                   <option value="Presuntivo">Presuntivo</option>
                 </select>
+              </div>
+
+              <div class="md:col-span-4">
+                <label class="block text-xs font-medium text-slate-400">Diagnóstico / Descripción</label>
+                <input type="text" id="pacienteDiagnostico" placeholder="Ej: Hiperlipidemia mixta" class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900 text-white focus:outline-none focus:border-blue-500" required>
               </div>
 
               <div class="md:col-span-4">
@@ -551,7 +556,7 @@
                     <th class="p-2">Fecha</th>
                     <th class="p-2">Paciente</th>
                     <th class="p-2">Cédula</th>
-                    <th class="p-2">CIE-10</th>
+                    <th class="p-2">CIE-11 / CIE-10</th>
                     <th class="p-2">Médico</th>
                     <th class="p-2 text-center">PDF Drive</th>
                   </tr>
@@ -920,10 +925,10 @@
       const searchInput = document.getElementById('cieSearchInput');
       searchInput.value = diagVal || '';
       document.getElementById('modalCieSearch').classList.remove('hidden');
-      if (diagVal) {
+      if (diagVal.length >= 2) {
         ejecutarBusquedaCie();
       } else {
-        document.getElementById('cieResultsContainer').innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Escriba un diagnóstico arriba y presione "Buscar".</p>';
+        document.getElementById('cieResultsContainer').innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Escriba un diagnóstico en CIE-11 arriba y presione "Buscar".</p>';
         document.getElementById('cieResultsStatus').innerText = '';
       }
     }
@@ -932,18 +937,12 @@
       document.getElementById('modalCieSearch').classList.add('hidden');
     }
 
-    async function traducirTexto(texto, langPair = "en|es") {
-      if (!texto) return texto;
-      try {
-        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(texto)}&langpair=${langPair}`);
-        const data = await res.json();
-        if (data && data.responseData && data.responseData.translatedText) {
-          return data.responseData.translatedText;
-        }
-      } catch (e) {
-        console.error("Error en traducción:", e);
-      }
-      return texto;
+    function escapeHtmlCie(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     async function ejecutarBusquedaCie() {
@@ -951,75 +950,98 @@
       const status = document.getElementById('cieResultsStatus');
       const container = document.getElementById('cieResultsContainer');
 
-      if (!query) {
-        status.innerText = "⚠️ Ingrese un término de búsqueda.";
+      if (query.length < 2) {
+        status.innerText = "⚠️ Ingrese al menos 2 caracteres para buscar en CIE-11.";
+        status.className = "text-xs font-medium text-amber-400";
         return;
       }
 
-      status.innerText = "⏳ Buscando y traduciendo diagnósticos de coincidencia...";
+      status.innerText = "⏳ Buscando directamente en CIE-11 (OMS)...";
       status.className = "text-xs font-medium text-amber-400";
-      container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4 animate-pulse">Cargando base de datos médica...</p>';
+      container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4 animate-pulse">Consultando CIE-11 en español...</p>';
 
       try {
-        const queryEn = await traducirTexto(query, "es|en");
-        const apiUrl = `https://clinicaltables.nlm.nih.gov/api/icd10cm/v3/search?terms=${encodeURIComponent(queryEn)}&sf=code,name&maxList=12`;
-        const res = await fetch(apiUrl);
+        const res = await fetch(`${API_PROXY_URL}/cie11/search?q=${encodeURIComponent(query)}`);
         const data = await res.json();
 
-        const count = data[0];
-        const codes = data[1];
-        const details = data[3];
+        if (!res.ok || data.status !== "OK") {
+          throw new Error(data.message || "Error al consultar CIE-11.");
+        }
 
-        if (count === 0 || !codes || codes.length === 0) {
-          status.innerText = "❌ No se encontraron códigos CIE para esa búsqueda.";
+        const items = Array.isArray(data.results) ? data.results : [];
+        if (items.length === 0) {
+          status.innerText = "❌ No se encontraron códigos CIE-11 para esa búsqueda.";
           status.className = "text-xs font-medium text-rose-400";
-          container.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Intente con palabras clave como "hipertension", "diabetes", "cefalea", "gastritis".</p>';
+          container.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Pruebe con términos como "hipertensión", "diabetes", "cefalea" o "gastritis".</p>';
           return;
         }
 
-        status.innerText = `⏳ Traduciendo ${codes.length} resultados al español...`;
+        container.innerHTML = '';
+        items.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = "p-2 hover:bg-blue-900/40 rounded cursor-pointer border border-slate-800 flex justify-between items-center transition group";
+          row.dataset.code = item.code || "";
+          row.dataset.title = item.title || "Diagnóstico Clínico";
+          row.dataset.cie10 = item.cie10Sugerido || "";
 
-        let html = '';
-        for (let i = 0; i < codes.length; i++) {
-          const code = codes[i];
-          const nameEn = details[i] ? details[i][1] : 'Diagnóstico Clínico';
-          const nameEs = await traducirTexto(nameEn, "en|es");
-          html += `
-            <div onclick="seleccionarCodigoCie('${code}', '${escapeQuotes(nameEs)}')" class="p-2 hover:bg-blue-900/40 rounded cursor-pointer border border-slate-800 flex justify-between items-center transition group">
-              <div>
-                <span class="font-mono font-bold text-blue-400 group-hover:text-blue-300 text-xs">${code}</span>
-                <p class="text-[11px] text-slate-300 group-hover:text-white leading-tight mt-0.5">${nameEs}</p>
-              </div>
-              <button type="button" class="text-[10px] bg-blue-600/80 hover:bg-blue-500 text-white px-2 py-1 rounded transition ml-2 whitespace-nowrap">
-                Seleccionar
-              </button>
+          const badgeCie10 = item.cie10Sugerido
+            ? `<span class="ml-2 text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-700/60 px-1.5 py-0.5 rounded">CIE-10: ${escapeHtmlCie(item.cie10Sugerido)}</span>`
+            : `<span class="ml-2 text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">CIE-10: editable</span>`;
+
+          row.innerHTML = `
+            <div>
+              <span class="font-mono font-bold text-blue-400 group-hover:text-blue-300 text-xs">${escapeHtmlCie(item.code || "SIN-COD")}</span>
+              ${badgeCie10}
+              <p class="text-[11px] text-slate-300 group-hover:text-white leading-tight mt-0.5">${escapeHtmlCie(item.title)}</p>
             </div>
+            <button type="button" class="text-[10px] bg-blue-600/80 hover:bg-blue-500 text-white px-2 py-1 rounded transition ml-2 whitespace-nowrap">
+              Seleccionar
+            </button>
           `;
-        }
 
-        status.innerText = `✅ Se encontraron ${count} coincidencias. Seleccione una para autocompletar:`;
+          row.addEventListener('click', () => {
+            seleccionarCodigoCie(row.dataset.code, row.dataset.title, row.dataset.cie10);
+          });
+          container.appendChild(row);
+        });
+
+        status.innerText = `✅ ${items.length} coincidencia(s) en CIE-11. Seleccione una para autocompletar (luego podrá editar ambos códigos).`;
         status.className = "text-xs font-medium text-emerald-400";
-        container.innerHTML = html;
-
       } catch (err) {
-        console.error("CIE Search Error:", err);
-        status.innerText = "❌ Error al consultar el servicio de códigos CIE.";
+        console.error("CIE-11 Search Error:", err);
+        status.innerText = "❌ Error al consultar CIE-11.";
         status.className = "text-xs font-medium text-rose-400";
-        container.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Verifique su conexión a internet.</p>';
+        container.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Verifique las credenciales de ICD-API en el Worker.</p>';
       }
     }
 
-    function escapeQuotes(str) {
-      return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-    }
+    async function seleccionarCodigoCie(code, name, cie10Sugerido = "") {
+      let cie10 = cie10Sugerido;
+      if (!cie10 && code) {
+        try {
+          const mapRes = await fetch(`${API_PROXY_URL}/cie11/map?code=${encodeURIComponent(code)}`);
+          const mapData = await mapRes.json();
+          if (mapData && mapData.cie10) cie10 = mapData.cie10;
+        } catch (_) {
+          // Deja editable el campo CIE-10 si no hay mapeo
+        }
+      }
 
-    function seleccionarCodigoCie(code, name) {
-      document.getElementById('cieCodigo').value = code;
+      document.getElementById('cie11Codigo').value = code || "";
+      document.getElementById('cie10Codigo').value = cie10 || "";
+
       const diagInput = document.getElementById('pacienteDiagnostico');
       if (!diagInput.value.trim()) {
         diagInput.value = name;
       }
       cerrarCieModal();
+    }
+
+    function obtenerCieCombinado() {
+      const c11 = document.getElementById('cie11Codigo').value.trim();
+      const c10 = document.getElementById('cie10Codigo').value.trim();
+      if (c11 && c10) return `${c11} / CIE-10: ${c10}`;
+      return c11 || c10 || "";
     }
 
     function abrirModalFirma() {
@@ -1115,6 +1137,9 @@
 
     function guardarRecetaPromesa() {
       const cfg = currentEmpresa.config || {};
+      const cie11Val = document.getElementById('cie11Codigo').value.trim();
+      const cie10Val = document.getElementById('cie10Codigo').value.trim();
+
       return new Promise((resolve, reject) => {
         const payload = {
           action: "saveReceta",
@@ -1130,7 +1155,9 @@
           pacienteNombre: document.getElementById('pacienteNombre').value,
           pacienteCedula: String(document.getElementById('pacienteCedula').value).trim(),
           pacienteEdad: document.getElementById('pacienteEdad').value,
-          cieCodigo: document.getElementById('cieCodigo').value,
+          cie11Codigo: cie11Val,
+          cie10Codigo: cie10Val,
+          cieCodigo: obtenerCieCombinado(),
           pacienteDiagnostico: document.getElementById('pacienteDiagnostico').value,
           tipoDiag: document.getElementById('tipoDiag').value,
           alergias: document.getElementById('pacienteAlergias').value,
@@ -1232,6 +1259,7 @@
         const prescripcion = document.getElementById('prescripcionRx').value.trim();
         const indicaciones = document.getElementById('indicacionesRx').value.trim();
         const tieneAntimicrobianos = document.getElementById('chkAntimicrobiano').checked;
+        const cieResumen = obtenerCieCombinado();
 
         let notaAntimicrobianoWA = "";
         if (tieneAntimicrobianos) {
@@ -1241,7 +1269,7 @@
         const textoWA = `*${nombreEmpresa.toUpperCase()}*\n*RECETA MÉDICA DIGITAL*\n\n` +
           `👤 *Paciente:* ${paciente}\n` +
           `📅 *Fecha:* ${document.getElementById('fechaPrescripcion').value}\n` +
-          `🩺 *Diagnóstico:* ${document.getElementById('pacienteDiagnostico').value} (${document.getElementById('cieCodigo').value})\n\n` +
+          `🩺 *Diagnóstico:* ${document.getElementById('pacienteDiagnostico').value} (${cieResumen})\n\n` +
           `💊 *Medicamento(s):*\n${prescripcion}\n\n` +
           `📋 *Indicaciones:* ${indicaciones}` +
           `${notaAntimicrobianoWA}\n\n` +
@@ -1268,7 +1296,8 @@
       document.getElementById('pacienteNombre').value = '';
       document.getElementById('pacienteCedula').value = '';
       document.getElementById('pacienteEdad').value = '';
-      document.getElementById('cieCodigo').value = '';
+      document.getElementById('cie11Codigo').value = '';
+      document.getElementById('cie10Codigo').value = '';
       document.getElementById('pacienteDiagnostico').value = '';
       document.getElementById('pacienteAlergias').value = '';
       document.getElementById('prescripcionRx').value = '';
@@ -1329,13 +1358,13 @@
           data.forEach(r => {
             html += `
               <tr class="hover:bg-slate-800 transition">
-                <td class="p-2 border-b border-slate-800/50">${r.fecha || '-'}</td>
-                <td class="p-2 border-b border-slate-800/50 font-medium text-white">${r.paciente || '-'}</td>
-                <td class="p-2 border-b border-slate-800/50">${r.cedula || '-'}</td>
-                <td class="p-2 border-b border-slate-800/50">${r.cie || '-'}</td>
-                <td class="p-2 border-b border-slate-800/50 text-blue-400">${r.medico || '-'} (${r.especialidad || 'Gral'})</td>
+                <td class="p-2 border-b border-slate-800/50">${escapeHtmlCie(r.fecha || '-')}</td>
+                <td class="p-2 border-b border-slate-800/50 font-medium text-white">${escapeHtmlCie(r.paciente || '-')}</td>
+                <td class="p-2 border-b border-slate-800/50">${escapeHtmlCie(r.cedula || '-')}</td>
+                <td class="p-2 border-b border-slate-800/50">${escapeHtmlCie(r.cie || '-')}</td>
+                <td class="p-2 border-b border-slate-800/50 text-blue-400">${escapeHtmlCie(r.medico || '-')} (${escapeHtmlCie(r.especialidad || 'Gral')})</td>
                 <td class="p-2 border-b border-slate-800/50 text-center">
-                  ${r.pdfUrl ? `<a href="${r.pdfUrl}" target="_blank" class="bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 rounded text-[10px] inline-flex items-center gap-1 font-semibold transition shadow">👁️ Ver PDF</a>` : '<span class="text-slate-500">-</span>'}
+                  ${r.pdfUrl ? `<a href="${escapeHtmlCie(r.pdfUrl)}" target="_blank" class="bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 rounded text-[10px] inline-flex items-center gap-1 font-semibold transition shadow">👁️ Ver PDF</a>` : '<span class="text-slate-500">-</span>'}
                 </td>
               </tr>
             `;
