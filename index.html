@@ -1035,6 +1035,55 @@
       }
     }
 
+    async function buscarCie10ViaWeb(diagnosticoTexto) {
+      const terminoOriginal = String(diagnosticoTexto || "").trim();
+      if (!terminoOriginal) return { code: "", source: "" };
+
+      const consultarClinicalTables = async (term) => {
+        const url = `https://clinicaltables.nlm.nih.gov/api/icd10cm/v3/search?sf=code,name&terms=${encodeURIComponent(term)}&maxList=5`;
+        const res = await fetch(url);
+        if (!res.ok) return "";
+        const data = await res.json();
+        if (Array.isArray(data) && Array.isArray(data[1]) && data[1].length > 0) {
+          return String(data[1][0] || "").trim().toUpperCase();
+        }
+        return "";
+      };
+
+      // 1. Intento directo en Clinical Tables (NLM)
+      try {
+        const matchDirecto = await consultarClinicalTables(terminoOriginal);
+        if (matchDirecto) {
+          return { code: matchDirecto, source: "Clinical Tables (NLM)" };
+        }
+      } catch (_) {
+        // Continúa al intento con traducción
+      }
+
+      // 2. Si no hubo match directo, traduce ES -> EN vía MyMemory y reintenta
+      try {
+        const trUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(terminoOriginal)}&langpair=es|en`;
+        const trRes = await fetch(trUrl);
+        if (trRes.ok) {
+          const trData = await trRes.json();
+          const terminoEn = trData && trData.responseData && trData.responseData.translatedText
+            ? String(trData.responseData.translatedText).trim()
+            : "";
+
+          if (terminoEn && terminoEn.toLowerCase() !== terminoOriginal.toLowerCase()) {
+            const matchTraducido = await consultarClinicalTables(terminoEn);
+            if (matchTraducido) {
+              return { code: matchTraducido, source: `Clinical Tables vía web ("${terminoEn}")` };
+            }
+          }
+        }
+      } catch (_) {
+        // Si falla la red o límite de MyMemory, se deja para ingreso manual
+      }
+
+      return { code: "", source: "" };
+    }
+
     async function seleccionarCodigoCie(code, name, cie10Sugerido = "") {
       const cie11Input = document.getElementById('cie11Codigo');
       const cie10Input = document.getElementById('cie10Codigo');
@@ -1082,16 +1131,28 @@
             const mapData = await mapRes.json();
             if (mapData && mapData.cie10) {
               cie10Input.value = String(mapData.cie10).trim().toUpperCase();
-              setCie10Status(`✅ CIE-10 (${cie10Input.value}) autocompletado. Editable si desea ajustarlo.`, "text-emerald-400");
+              setCie10Status(`✅ CIE-10 (${cie10Input.value}) autocompletado desde OMS/Worker.`, "text-emerald-400");
               return;
             }
           }
         } catch (_) {
-          // Si falla /api/cie11/map, continúa al siguiente candidato
+          // Continúa al siguiente candidato o respaldo web
         }
       }
 
-      // 3. Verificación visual final si no hubo match
+      // 2c. Respaldo en navegador: Clinical Tables + MyMemory ES->EN
+      const terminoBusqueda = cleanTitle || diagInput.value.trim();
+      if (terminoBusqueda) {
+        setCie10Status("🌐 Buscando CIE-10 vía web...", "text-cyan-400 animate-pulse");
+        const webResult = await buscarCie10ViaWeb(terminoBusqueda);
+        if (webResult.code) {
+          cie10Input.value = webResult.code;
+          setCie10Status(`✅ CIE-10 (${webResult.code}) autocompletado desde ${webResult.source}.`, "text-emerald-400");
+          return;
+        }
+      }
+
+      // 3. Verificación visual final si no hubo match en ningún método
       setCie10Status(`⚠️ No se encontró CIE-10 automático para ${cleanCode}; ingréselo manualmente.`, "text-amber-400");
     }
 
