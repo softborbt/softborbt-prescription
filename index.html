@@ -1347,15 +1347,75 @@
       page.drawText(`Contacto: ${celMed}`, { x: 40, y: y - 42, size: 9, font });
 
       if (firmaInfo) {
+        const boxHeight = 62;
+        const boxY = y - 115;
+        const qrSize = 52;
+
+        // Marco blanco limpio estilo FirmaEC
         page.drawRectangle({
-          x: 40, y: y - 92, width: width - 80, height: 40,
-          borderColor: rgb(0.06, 0.45, 0.25), borderWidth: 1, color: rgb(0.94, 0.99, 0.96)
+          x: 40,
+          y: boxY,
+          width: 290,
+          height: boxHeight,
+          borderColor: rgb(0.75, 0.78, 0.82),
+          borderWidth: 0.7,
+          color: rgb(1, 1, 1)
         });
-        page.drawText(`FIRMADO ELECTRÓNICAMENTE (.P12): ${sanitizarTextoPdf(firmaInfo.cn)}`, {
-          x: 48, y: y - 66, size: 8, font: fontBold, color: rgb(0.06, 0.45, 0.25)
+
+        // Dibujar el código QR a la izquierda
+        if (firmaInfo.qrBytes) {
+          try {
+            const qrImage = await pdfDoc.embedPng(firmaInfo.qrBytes);
+            page.drawImage(qrImage, {
+              x: 45,
+              y: boxY + 5,
+              width: qrSize,
+              height: qrSize
+            });
+          } catch (qrErr) {
+            console.warn("No se pudo incrustar el PNG del QR en el PDF:", qrErr);
+          }
+        }
+
+        // Texto estilo FirmaEC a la derecha del QR
+        const tx = 104;
+        const cnLines = String(firmaInfo.cn || "").toUpperCase();
+        page.drawText("Firmado electrónicamente por:", {
+          x: tx,
+          y: boxY + 46,
+          size: 7,
+          font,
+          color: rgb(0.25, 0.25, 0.25)
         });
-        page.drawText(`Serial: ${firmaInfo.serial} | Vigencia hasta: ${firmaInfo.validTo} | SHA-256: ${firmaInfo.hashShort}`, {
-          x: 48, y: y - 80, size: 7, font, color: rgb(0.15, 0.35, 0.25)
+        page.drawText(sanitizarTextoPdf(cnLines.slice(0, 34)), {
+          x: tx,
+          y: boxY + 34,
+          size: 8.5,
+          font: fontBold,
+          color: rgb(0, 0, 0)
+        });
+        if (cnLines.length > 34) {
+          page.drawText(sanitizarTextoPdf(cnLines.slice(34, 68)), {
+            x: tx,
+            y: boxY + 24,
+            size: 8.5,
+            font: fontBold,
+            color: rgb(0, 0, 0)
+          });
+        }
+        page.drawText(`Validar en FirmaEC | Fecha: ${firmaInfo.fechaHora || ""}`, {
+          x: tx,
+          y: boxY + 13,
+          size: 6,
+          font,
+          color: rgb(0.35, 0.35, 0.35)
+        });
+        page.drawText(`Serial: ${firmaInfo.serial} | SHA-256: ${firmaInfo.hashShort}`, {
+          x: tx,
+          y: boxY + 5,
+          size: 5.5,
+          font,
+          color: rgb(0.45, 0.45, 0.45)
         });
       }
 
@@ -1430,15 +1490,34 @@
         const signatureHex = forge.util.bytesToHex(privateKey.sign(md));
         const hashShort = md.digest().toHex().slice(0, 18).toUpperCase();
 
+        const ahora = new Date();
+        const fechaHoraFirma = ahora.toLocaleDateString("es-EC") + " " + ahora.toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
+        const fecha = document.getElementById('fechaPrescripcion').value;
+        const tieneAnti = document.getElementById('chkAntimicrobiano').checked ? "SI" : "NO";
+        const payloadQR = `FIRMADO POR: ${cn} | SERIAL: ${cert.serialNumber || "N/A"} | HASH: ${hashShort} | ANTIMICROBIANOS: ${tieneAnti} | FECHA: ${fechaHoraFirma}`;
+        const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&format=png&data=${encodeURIComponent(payloadQR)}`;
+
+        let qrBytes = null;
+        try {
+          const qrRes = await fetch(qrApiUrl);
+          if (qrRes.ok) {
+            qrBytes = await qrRes.arrayBuffer();
+          }
+        } catch (errQr) {
+          console.warn("No se pudo descargar el QR para el PDF:", errQr);
+        }
+
         const firmaInfo = {
           cn,
           serial: cert.serialNumber || "N/A",
           validTo,
           hashShort,
+          fechaHora: fechaHoraFirma,
+          qrBytes,
           sigPreview: signatureHex.slice(0, 16).toUpperCase()
         };
 
-        // Re-generar PDF final con el bloque de firma electrónica embebido
+        // Re-generar PDF final con el sello visual + QR estilo FirmaEC embebido
         const finalPdfBytes = await generarPdfEnMemoria(firmaInfo);
         signedPdfBase64 = uint8ToBase64(finalPdfBytes);
 
@@ -1448,11 +1527,6 @@
         draftPdfBytes = null;
 
         // Mostrar QR y sello en pantalla
-        const fecha = document.getElementById('fechaPrescripcion').value;
-        const tieneAnti = document.getElementById('chkAntimicrobiano').checked ? "SI" : "NO";
-        const payloadQR = `FIRMADO CON .P12: ${cn} | SERIAL: ${firmaInfo.serial} | HASH: ${hashShort} | ANTIMICROBIANOS: ${tieneAnti} | FECHA: ${fecha}`;
-        const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(payloadQR)}`;
-
         document.getElementById('qrContainer').innerHTML = `<img id="imgQRGenerated" src="${qrApiUrl}" alt="Código QR de Firma" class="w-full h-full object-contain">`;
         document.getElementById('txtMedico').innerText = String(cn).toUpperCase();
         document.getElementById('txtEsp').innerText = String(currentUser.cargoEsp || "").toUpperCase();
