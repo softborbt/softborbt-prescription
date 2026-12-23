@@ -340,7 +340,7 @@
         </div>
 
         <p class="text-[11px] text-slate-400 bg-slate-950 border border-slate-800 rounded p-2 leading-relaxed">
-          🔒 Su archivo <strong>.p12</strong> y contraseña se procesan únicamente en la memoria de su navegador y <strong>nunca se suben ni se guardan</strong> en nuestros servidores.
+          🔒 Su archivo <strong>.p12</strong> y contraseña se procesan únicamente en la memoria de su navegador y <strong>no se suben ni se guardan</strong> en nuestros servidores.
         </p>
 
         <div>
@@ -1263,20 +1263,81 @@
       const cedMed = sanitizarTextoPdf(currentUser.cedula);
       const celMed = sanitizarTextoPdf(document.getElementById('medicoCelular').value || "N/A");
 
-      let y = height - 45;
-      page.drawText(empNombre.toUpperCase(), { x: 40, y, size: 14, font: fontBold, color: rgb(0.06, 0.09, 0.16) });
-      page.drawText("Receta Médica Digital — AM 00031-2020 MSP", { x: 40, y: y - 16, size: 9, font: fontBold, color: rgb(0.15, 0.39, 0.92) });
+      let y = height - 42;
+      const cfgLogoUrl = cfg.logoGithub || currentEmpresa.logoUrl || DEFAULT_BPV_LOGO_URL;
+      let textStartX = 40;
 
-      const contactRight = [cfg.correoContacto, cfg.celular, cfg.direccion, cfg.region].filter(Boolean).map(sanitizarTextoPdf);
+      // 1. Incrustar logo de la empresa a la izquierda (soporta PNG y JPG)
+      if (cfgLogoUrl) {
+        try {
+          const logoRes = await fetch(cfgLogoUrl);
+          if (logoRes.ok) {
+            const logoBytes = await logoRes.arrayBuffer();
+            const contentType = (logoRes.headers.get("content-type") || "").toLowerCase();
+            const isJpg = contentType.includes("jpeg") || contentType.includes("jpg") || /\.jpe?g(\?|$)/i.test(cfgLogoUrl);
+            const logoImg = isJpg ? await pdfDoc.embedJpg(logoBytes) : await pdfDoc.embedPng(logoBytes);
+
+            const maxLogoH = 42;
+            const maxLogoW = 90;
+            const scale = Math.min(maxLogoW / logoImg.width, maxLogoH / logoImg.height);
+            const drawW = logoImg.width * scale;
+            const drawH = logoImg.height * scale;
+
+            page.drawImage(logoImg, {
+              x: 40,
+              y: y - drawH + 10,
+              width: drawW,
+              height: drawH
+            });
+            textStartX = 40 + drawW + 12;
+          }
+        } catch (logoErr) {
+          console.warn("No se pudo incrustar el logo en el PDF:", logoErr);
+        }
+      }
+
+      // 2. Título y subtítulo a la derecha del logo
+      page.drawText(empNombre.toUpperCase(), {
+        x: textStartX,
+        y: y - 4,
+        size: 14,
+        font: fontBold,
+        color: rgb(0.06, 0.09, 0.16)
+      });
+      page.drawText("Receta Médica Digital — AM 00031-2020 MSP", {
+        x: textStartX,
+        y: y - 20,
+        size: 9,
+        font: fontBold,
+        color: rgb(0.15, 0.39, 0.92)
+      });
+
+      // 3. Datos de contacto a la derecha
+      const contactRight = [cfg.correoContacto, cfg.celular, cfg.direccion, cfg.region]
+        .filter(Boolean)
+        .map(sanitizarTextoPdf);
       let yc = y;
       contactRight.forEach((line) => {
         const w = font.widthOfTextAtSize(line, 8);
-        page.drawText(line, { x: width - 40 - w, y: yc, size: 8, font, color: rgb(0.28, 0.33, 0.41) });
+        page.drawText(line, {
+          x: width - 40 - w,
+          y: yc,
+          size: 8,
+          font,
+          color: rgb(0.28, 0.33, 0.41)
+        });
         yc -= 11;
       });
 
-      y -= 30;
-      page.drawLine({ start: { x: 40, y }, end: { x: width - 40, y }, thickness: 1.5, color: rgb(0.06, 0.09, 0.16) });
+      // 4. Línea horizontal dinámica debajo del contacto, título y logo
+      const headerBottomY = Math.min(yc + 4, y - 36);
+      y = headerBottomY - 6;
+      page.drawLine({
+        start: { x: 40, y },
+        end: { x: width - 40, y },
+        thickness: 1.5,
+        color: rgb(0.06, 0.09, 0.16)
+      });
       y -= 20;
 
       page.drawText("1. DATOS DEL PACIENTE Y PRESCRIPCIÓN", { x: 40, y, size: 10, font: fontBold, color: rgb(0.12, 0.16, 0.23) });
