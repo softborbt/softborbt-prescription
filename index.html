@@ -113,7 +113,7 @@
           Plataforma Digital de Prescripción Médica
         </h1>
         <p class="text-slate-400 text-sm leading-relaxed max-w-md">
-          Sistema homologado para la emisión y firma electrónica (.p12) de recetas conforme al <strong>Acuerdo Ministerial 00031-2020</strong> del Ministerio de Salud Pública del Ecuador.
+          Sistema homologado para la emisión y firma electrónica (.p12 o credenciales) de recetas conforme al <strong>Acuerdo Ministerial 00031-2020</strong> del Ministerio de Salud Pública del Ecuador.
         </p>
       </div>
 
@@ -311,11 +311,11 @@
     </div>
   </div>
 
-  <!-- MODAL FIRMA ELECTRÓNICA .P12 (2 PASOS) -->
+  <!-- MODAL FIRMA HÍBRIDA (.P12 O CREDENCIALES) -->
   <div id="modalConfirmFirma" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
     <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 max-w-md w-full space-y-4 shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-        <h3 class="text-sm font-bold text-white">🖋️ Validar y Firmar con Certificado .p12</h3>
+        <h3 class="text-sm font-bold text-white">🖋️ Validar y Firmar Receta</h3>
         <button type="button" onclick="cerrarFirmaModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
       </div>
 
@@ -333,12 +333,37 @@
         </div>
       </div>
 
-      <!-- Paso 2: Carga de archivo .p12 y contraseña -->
-      <div id="firmaStepP12" class="space-y-3 hidden">
-        <div id="firmaPdfReadyBanner" class="bg-emerald-950/50 border border-emerald-700/60 rounded-lg p-2.5 text-xs text-emerald-300 font-medium">
-          ✅ PDF generado. Coloque su archivo .p12 y su contraseña para firmar la receta.
+      <!-- Paso 2: Selección de método de firma (2 botones) -->
+      <div id="firmaStepChoice" class="space-y-3 hidden">
+        <div class="bg-emerald-950/50 border border-emerald-700/60 rounded-lg p-2.5 text-xs text-emerald-300 font-medium">
+          ✅ PDF generado. Elija cómo desea firmar la receta:
         </div>
 
+        <div class="space-y-2.5">
+          <button type="button" onclick="mostrarPasoFirmaP12()" class="w-full text-left p-3 rounded-lg bg-slate-950 hover:bg-blue-950/50 border border-slate-800 hover:border-blue-500 transition flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-white">🔐 Validar y firmar con .p12</p>
+              <p class="text-[11px] text-slate-400">Cargue su certificado electrónico (no se guarda en el servidor)</p>
+            </div>
+            <span class="text-xs text-blue-400 font-bold">→</span>
+          </button>
+
+          <button type="button" onclick="mostrarPasoFirmaCredenciales()" class="w-full text-left p-3 rounded-lg bg-slate-950 hover:bg-emerald-950/50 border border-slate-800 hover:border-emerald-500 transition flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-white">🔑 Validar y firmar con credenciales</p>
+              <p class="text-[11px] text-slate-400">Use la misma contraseña con la que ingresa al sistema</p>
+            </div>
+            <span class="text-xs text-emerald-400 font-bold">→</span>
+          </button>
+        </div>
+
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="cerrarFirmaModal()" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">Cancelar</button>
+        </div>
+      </div>
+
+      <!-- Paso 3a: Carga de archivo .p12 y contraseña -->
+      <div id="firmaStepP12" class="space-y-3 hidden">
         <p class="text-[11px] text-slate-400 bg-slate-950 border border-slate-800 rounded p-2 leading-relaxed">
           🔒 Su archivo <strong>.p12</strong> y contraseña se procesan únicamente en la memoria de su navegador y <strong>no se suben ni se guardan</strong> en nuestros servidores.
         </p>
@@ -360,11 +385,43 @@
 
         <p id="firmaError" class="text-xs font-medium text-rose-500 hidden"></p>
 
-        <div class="flex justify-end space-x-2 pt-1">
-          <button type="button" onclick="cerrarFirmaModal()" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">Cancelar</button>
-          <button type="button" id="btnValidarFirma" onclick="firmarPdfConP12()" class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-xs text-white font-semibold">
-            Firmar con .p12
-          </button>
+        <div class="flex justify-between items-center pt-1">
+          <button type="button" onclick="volverASeleccionMetodo()" class="text-xs text-slate-400 hover:text-blue-400">← Cambiar método</button>
+          <div class="flex space-x-2">
+            <button type="button" onclick="cerrarFirmaModal()" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">Cancelar</button>
+            <button type="button" id="btnValidarFirma" onclick="firmarPdfConP12()" class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-xs text-white font-semibold">
+              Firmar con .p12
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paso 3b: Firma con credenciales de acceso -->
+      <div id="firmaStepCredenciales" class="space-y-3 hidden">
+        <p class="text-[11px] text-slate-300 bg-slate-950 border border-slate-800 rounded p-2 leading-relaxed">
+          🔑 Ingrese la <strong>contraseña con la que inicia sesión</strong> en el sistema para validar y firmar electrónicamente esta receta.
+        </p>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Contraseña de acceso</label>
+          <div class="relative">
+            <input type="password" id="confirmCredPass" placeholder="••••••••" class="w-full p-2 bg-slate-800 border border-slate-700 rounded text-sm text-white focus:outline-none focus:border-emerald-500" onkeydown="if(event.key==='Enter'){event.preventDefault(); firmarPdfConCredenciales();}">
+            <button type="button" onclick="toggleEye('confirmCredPass', 'eyeIconCC')" class="absolute right-3 top-2 text-slate-400 text-xs">
+              <span id="eyeIconCC">👁️</span>
+            </button>
+          </div>
+        </div>
+
+        <p id="firmaCredError" class="text-xs font-medium text-rose-500 hidden"></p>
+
+        <div class="flex justify-between items-center pt-1">
+          <button type="button" onclick="volverASeleccionMetodo()" class="text-xs text-slate-400 hover:text-blue-400">← Cambiar método</button>
+          <div class="flex space-x-2">
+            <button type="button" onclick="cerrarFirmaModal()" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">Cancelar</button>
+            <button type="button" id="btnValidarFirmaCred" onclick="firmarPdfConCredenciales()" class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-xs text-white font-semibold">
+              Validar y Firmar
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -574,7 +631,7 @@
             <div class="no-print space-y-2 w-full md:w-auto">
               <div class="flex flex-wrap gap-2">
                 <button type="button" onclick="abrirModalFirma()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-3 rounded text-xs shadow transition">
-                  🖋️ Validar y Firmar (.p12)
+                  🖋️ Validar y Firmar
                 </button>
                 <button type="submit" id="btnGuardar" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-3 rounded text-xs shadow transition">
                   💾 Guardar en Sheet
@@ -1198,7 +1255,7 @@
       return c11 || c10 || "";
     }
 
-    // --- FLUJO DE FIRMA ELECTRÓNICA .P12 EN EL NAVEGADOR ---
+    // --- FLUJO HÍBRIDO DE FIRMA (.P12 O CREDENCIALES) ---
     function abrirModalFirma() {
       const paciente = document.getElementById('pacienteNombre').value.trim();
       const prescripcion = document.getElementById('prescripcionRx').value.trim();
@@ -1210,14 +1267,40 @@
       draftPdfBytes = null;
       document.getElementById('p12FileInput').value = '';
       document.getElementById('confirmFirmaPass').value = '';
+      document.getElementById('confirmCredPass').value = '';
       document.getElementById('firmaError').classList.add('hidden');
+      document.getElementById('firmaCredError').classList.add('hidden');
       document.getElementById('firmaStepConfirm').classList.remove('hidden');
+      document.getElementById('firmaStepChoice').classList.add('hidden');
       document.getElementById('firmaStepP12').classList.add('hidden');
+      document.getElementById('firmaStepCredenciales').classList.add('hidden');
       document.getElementById('modalConfirmFirma').classList.remove('hidden');
     }
 
     function cerrarFirmaModal() {
       document.getElementById('modalConfirmFirma').classList.add('hidden');
+    }
+
+    function volverASeleccionMetodo() {
+      document.getElementById('firmaError').classList.add('hidden');
+      document.getElementById('firmaCredError').classList.add('hidden');
+      document.getElementById('firmaStepP12').classList.add('hidden');
+      document.getElementById('firmaStepCredenciales').classList.add('hidden');
+      document.getElementById('firmaStepChoice').classList.remove('hidden');
+    }
+
+    function mostrarPasoFirmaP12() {
+      document.getElementById('firmaError').classList.add('hidden');
+      document.getElementById('firmaStepChoice').classList.add('hidden');
+      document.getElementById('firmaStepP12').classList.remove('hidden');
+    }
+
+    function mostrarPasoFirmaCredenciales() {
+      document.getElementById('firmaCredError').classList.add('hidden');
+      document.getElementById('confirmCredPass').value = '';
+      document.getElementById('firmaStepChoice').classList.add('hidden');
+      document.getElementById('firmaStepCredenciales').classList.remove('hidden');
+      setTimeout(() => document.getElementById('confirmCredPass').focus(), 50);
     }
 
     function uint8ToBase64(uint8) {
@@ -1250,7 +1333,6 @@
           try {
             return isJpg ? await pdfDoc.embedJpg(bytes) : await pdfDoc.embedPng(bytes);
           } catch (_) {
-            // Intenta el formato alternativo si la cabecera no coincidía
             return isJpg ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
           }
         } catch (err) {
@@ -1457,7 +1539,7 @@
       page.drawText(`Reg. / Cédula MSP: ${cedMed}`, { x: 40, y: y - 28, size: 9, font });
       page.drawText(`Contacto: ${celMed}`, { x: 40, y: y - 42, size: 9, font });
 
-      // Bloque de firma con QR a la derecha / inferior limpio estilo Softborbt - FirmaEC
+      // Bloque de firma con QR a la derecha / inferior limpio estilo Softborbt
       if (firmaInfo) {
         const boxHeight = 64;
         const boxWidth = 285;
@@ -1465,7 +1547,6 @@
         const boxY = y - 54;
         const qrSize = 54;
 
-        // Fondo blanco limpio con borde sutil
         page.drawRectangle({
           x: boxX,
           y: boxY,
@@ -1476,7 +1557,6 @@
           color: rgb(1, 1, 1)
         });
 
-        // Código QR a la izquierda
         if (firmaInfo.qrBytes) {
           try {
             const qrImage = await pdfDoc.embedPng(firmaInfo.qrBytes);
@@ -1491,7 +1571,6 @@
           }
         }
 
-        // Texto limpio a la derecha del QR (solo lo pedido)
         const tx = boxX + qrSize + 12;
         const cnUpper = sanitizarTextoPdf(String(firmaInfo.cn || "").toUpperCase());
 
@@ -1548,6 +1627,49 @@
       return await pdfDoc.save();
     }
 
+    async function aplicarSelloSoftborbtYFinalizar(cn, metodoLabel) {
+      const ahora = new Date();
+      const fechaHoraExacta = formatearFechaHoraExacta(ahora);
+      const clientIp = await obtenerIpCliente();
+
+      const payloadQR =
+        `FIRMADO POR: ${cn}\n` +
+        `RAZON: Firmado digitalmente con Softborbt\n` +
+        `https://www.softborbt.com/\n` +
+        `LOCALIZACION: ${clientIp}\n` +
+        `FECHA: ${fechaHoraExacta}\n` +
+        `Firmado digitalmente con Softborbt\n` +
+        `https://www.softborbt.com/`;
+
+      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&format=png&data=${encodeURIComponent(payloadQR)}`;
+
+      let qrBytes = null;
+      try {
+        const qrRes = await fetch(qrApiUrl);
+        if (qrRes.ok) {
+          qrBytes = await qrRes.arrayBuffer();
+        }
+      } catch (errQr) {
+        console.warn("No se pudo descargar el QR para el PDF:", errQr);
+      }
+
+      const finalPdfBytes = await generarPdfEnMemoria({ cn, fechaHora: fechaHoraExacta, qrBytes });
+      signedPdfBase64 = uint8ToBase64(finalPdfBytes);
+      draftPdfBytes = null;
+
+      document.getElementById('qrContainer').innerHTML = `<img id="imgQRGenerated" src="${qrApiUrl}" alt="Código QR de Firma" class="w-full h-full object-contain">`;
+      document.getElementById('txtMedico').innerText = String(cn).toUpperCase();
+      document.getElementById('txtEsp').innerText = String(currentUser.cargoEsp || "").toUpperCase();
+      document.getElementById('txtFecha').innerText = `Validar en softborbt | ${fechaHoraExacta}`;
+      document.getElementById('firmaTexto').classList.remove('hidden');
+
+      const statusMsg = document.getElementById('statusMsg');
+      statusMsg.innerText = `✅ PDF firmado (${metodoLabel}) — ${cn}. Listo para guardar en Drive/Sheet.`;
+      statusMsg.className = "text-xs font-medium text-emerald-400";
+
+      cerrarFirmaModal();
+    }
+
     async function confirmarYGenerarPdfBorrador() {
       const btn = document.getElementById('btnConfirmarGenerarPdf');
       btn.disabled = true;
@@ -1556,7 +1678,7 @@
       try {
         draftPdfBytes = await generarPdfEnMemoria(null);
         document.getElementById('firmaStepConfirm').classList.add('hidden');
-        document.getElementById('firmaStepP12').classList.remove('hidden');
+        document.getElementById('firmaStepChoice').classList.remove('hidden');
       } catch (err) {
         console.error(err);
         alert("No se pudo generar el PDF en memoria: " + (err.message || err));
@@ -1608,71 +1730,17 @@
         const privateKey = keyBags[0].key;
         const cnAttr = cert.subject.getField("CN");
         const cn = cnAttr ? cnAttr.value : currentUser.nombre;
-        const validTo = cert.validity.notAfter.toLocaleDateString("es-EC");
 
         // Firma criptográfica SHA-256 sobre el PDF borrador en memoria
         const md = forge.md.sha256.create();
         md.update(forge.util.createBuffer(draftPdfBytes).getBytes());
         privateKey.sign(md);
-        const hashShort = md.digest().toHex().slice(0, 18).toUpperCase();
-
-        // Fecha exacta y dirección IP del cliente
-        const ahora = new Date();
-        const fechaHoraExacta = formatearFechaHoraExacta(ahora);
-        const clientIp = await obtenerIpCliente();
-
-        // Contenido exacto del QR solicitado
-        const payloadQR =
-          `FIRMADO POR: ${cn}\n` +
-          `RAZON: Firmado digitalmente con Softborbt\n` +
-          `https://www.softborbt.com/\n` +
-          `LOCALIZACION: ${clientIp}\n` +
-          `FECHA: ${fechaHoraExacta}\n` +
-          `Firmado digitalmente con Softborbt\n` +
-          `https://www.softborbt.com/`;
-
-        const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&format=png&data=${encodeURIComponent(payloadQR)}`;
-
-        let qrBytes = null;
-        try {
-          const qrRes = await fetch(qrApiUrl);
-          if (qrRes.ok) {
-            qrBytes = await qrRes.arrayBuffer();
-          }
-        } catch (errQr) {
-          console.warn("No se pudo descargar el QR para el PDF:", errQr);
-        }
-
-        const firmaInfo = {
-          cn,
-          serial: cert.serialNumber || "N/A",
-          validTo,
-          hashShort,
-          fechaHora: fechaHoraExacta,
-          qrBytes
-        };
-
-        // Re-generar PDF final con logo + marca de agua + sello visual y QR
-        const finalPdfBytes = await generarPdfEnMemoria(firmaInfo);
-        signedPdfBase64 = uint8ToBase64(finalPdfBytes);
 
         // Limpiar rastros sensibles de inputs
         fileInput.value = '';
         document.getElementById('confirmFirmaPass').value = '';
-        draftPdfBytes = null;
 
-        // Mostrar QR y sello en pantalla
-        document.getElementById('qrContainer').innerHTML = `<img id="imgQRGenerated" src="${qrApiUrl}" alt="Código QR de Firma" class="w-full h-full object-contain">`;
-        document.getElementById('txtMedico').innerText = String(cn).toUpperCase();
-        document.getElementById('txtEsp').innerText = String(currentUser.cargoEsp || "").toUpperCase();
-        document.getElementById('txtFecha').innerText = `Validar en softborbt | ${fechaHoraExacta}`;
-        document.getElementById('firmaTexto').classList.remove('hidden');
-
-        const statusMsg = document.getElementById('statusMsg');
-        statusMsg.innerText = `✅ PDF firmado localmente con .p12 (${cn}). Listo para guardar en Drive/Sheet.`;
-        statusMsg.className = "text-xs font-medium text-emerald-400";
-
-        cerrarFirmaModal();
+        await aplicarSelloSoftborbtYFinalizar(cn, ".p12");
       } catch (err) {
         console.error("Error firmando con .p12:", err);
         errBox.innerText = "❌ No se pudo abrir el .p12. Verifique el archivo y la contraseña.";
@@ -1680,6 +1748,55 @@
       } finally {
         btnFirma.disabled = false;
         btnFirma.innerText = "Firmar con .p12";
+      }
+    }
+
+    async function firmarPdfConCredenciales() {
+      const passEntered = document.getElementById('confirmCredPass').value.trim();
+      const errBox = document.getElementById('firmaCredError');
+      const btnFirma = document.getElementById('btnValidarFirmaCred');
+
+      errBox.classList.add('hidden');
+
+      if (!currentUser || !passEntered) {
+        errBox.innerText = "❌ Ingrese su contraseña de acceso para firmar.";
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      btnFirma.disabled = true;
+      btnFirma.innerText = "Validando...";
+
+      try {
+        const res = await fetch(API_PROXY_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "verifySignaturePassword",
+            clientSheetId: currentEmpresa.clientSheetId,
+            cedula: currentUser.cedula,
+            password: passEntered
+          })
+        });
+        const resData = await res.json();
+
+        if (!resData || resData.status !== "SUCCESS") {
+          errBox.innerText = (resData && resData.message) || "❌ Contraseña incorrecta. No se puede firmar.";
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        document.getElementById('confirmCredPass').value = '';
+        btnFirma.innerText = "Firmando PDF...";
+
+        await aplicarSelloSoftborbtYFinalizar(currentUser.nombre, "credenciales");
+      } catch (err) {
+        console.error("Error validando firma con credenciales:", err);
+        errBox.innerText = "❌ Error de conexión al validar firma.";
+        errBox.classList.remove('hidden');
+      } finally {
+        btnFirma.disabled = false;
+        btnFirma.innerText = "Validar y Firmar";
       }
     }
 
@@ -1781,7 +1898,7 @@
         return false;
       }
       if (!qr || !signedPdfBase64) {
-        alert("Debe validar y firmar la receta con su archivo .p12 antes de continuar.");
+        alert("Debe validar y firmar la receta (.p12 o credenciales) antes de continuar.");
         return false;
       }
       return true;
