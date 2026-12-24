@@ -370,7 +370,7 @@
     </div>
   </div>
 
-  <!-- MODAL HISTORIAL RECETAS (FUERA DE appSection PARA MEJOR STACKING) -->
+  <!-- MODAL HISTORIAL RECETAS -->
   <div id="modalHistorial" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 no-print">
     <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-5xl max-h-[82vh] flex flex-col p-6 shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-4">
@@ -598,10 +598,10 @@
                 <span class="text-[9px] text-slate-500 text-center no-print">Presione 'Validar y Firmar'</span>
               </div>
               <div id="firmaTexto" class="text-xs text-slate-300 font-mono hidden border-l pl-3 border-slate-800">
-                <p class="font-bold border-b border-slate-800 pb-0.5 text-emerald-400">FIRMADO CON .P12</p>
+                <p class="font-bold border-b border-slate-800 pb-0.5 text-emerald-400">Firmado electrónicamente por:</p>
                 <p id="txtMedico" class="font-semibold"></p>
                 <p id="txtEsp" class="text-slate-400"></p>
-                <p id="txtFecha" class="text-[10px] text-slate-500 mt-1"></p>
+                <p id="txtFecha" class="text-[10px] text-slate-500 mt-1">Validar en softborbt</p>
               </div>
             </div>
           </div>
@@ -620,9 +620,9 @@
     let currentUser = null;
     let deferredPrompt = null;
     let currentSavedPdfUrl = null;
-    let draftPdfBytes = null;      // PDF generado en memoria antes de firmar con .p12
-    let signedPdfBase64 = null;    // PDF ya firmado en memoria (listo para subir a Drive)
-    let recetasCache = [];         // Cache del historial para botones Anular y WhatsApp
+    let draftPdfBytes = null;
+    let signedPdfBase64 = null;
+    let recetasCache = [];
 
     function toggleAntimicrobianoNota() {
       const isChecked = document.getElementById('chkAntimicrobiano').checked;
@@ -1235,6 +1235,50 @@
         .replace(/[^\x20-\xFF\n]/g, "");
     }
 
+    async function cargarImagenLogoParaPdf(pdfDoc, rawUrl) {
+      if (!rawUrl) return null;
+      const proxiedUrl = `${API_PROXY_URL}/logo-proxy?url=${encodeURIComponent(rawUrl)}`;
+      const urlsToTry = [proxiedUrl, rawUrl];
+
+      for (const u of urlsToTry) {
+        try {
+          const res = await fetch(u);
+          if (!res.ok) continue;
+          const bytes = await res.arrayBuffer();
+          const ct = (res.headers.get("content-type") || "").toLowerCase();
+          const isJpg = ct.includes("jpeg") || ct.includes("jpg") || /\.jpe?g(\?|$)/i.test(rawUrl);
+          try {
+            return isJpg ? await pdfDoc.embedJpg(bytes) : await pdfDoc.embedPng(bytes);
+          } catch (_) {
+            // Intenta el formato alternativo si la cabecera no coincidía
+            return isJpg ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
+          }
+        } catch (err) {
+          console.warn("Intento de carga de logo falló:", u, err);
+        }
+      }
+      return null;
+    }
+
+    async function obtenerIpCliente() {
+      try {
+        const res = await fetch(`${API_PROXY_URL}/client-ip`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ip) return String(data.ip).trim();
+        }
+      } catch (_) {}
+      return "No disponible";
+    }
+
+    function formatearFechaHoraExacta(dateObj) {
+      const pad = (n) => String(n).padStart(2, "0");
+      return (
+        `${pad(dateObj.getDate())}/${pad(dateObj.getMonth() + 1)}/${dateObj.getFullYear()} ` +
+        `${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())}`
+      );
+    }
+
     async function generarPdfEnMemoria(firmaInfo = null) {
       const { PDFDocument, StandardFonts, rgb } = PDFLib;
       const pdfDoc = await PDFDocument.create();
@@ -1263,37 +1307,42 @@
       const cedMed = sanitizarTextoPdf(currentUser.cedula);
       const celMed = sanitizarTextoPdf(document.getElementById('medicoCelular').value || "N/A");
 
-      let y = height - 42;
       const cfgLogoUrl = cfg.logoGithub || currentEmpresa.logoUrl || DEFAULT_BPV_LOGO_URL;
+      const logoImg = await cargarImagenLogoParaPdf(pdfDoc, cfgLogoUrl);
+
+      // Marca de agua centrada con el logo del cliente (suave)
+      if (logoImg) {
+        const wmMaxW = 300;
+        const wmScale = wmMaxW / logoImg.width;
+        const wmW = wmMaxW;
+        const wmH = logoImg.height * wmScale;
+        page.drawImage(logoImg, {
+          x: (width - wmW) / 2,
+          y: (height - wmH) / 2,
+          width: wmW,
+          height: wmH,
+          opacity: 0.06
+        });
+      }
+
+      let y = height - 42;
       let textStartX = 40;
 
-      // 1. Incrustar logo de la empresa a la izquierda (soporta PNG y JPG)
-      if (cfgLogoUrl) {
-        try {
-          const logoRes = await fetch(cfgLogoUrl);
-          if (logoRes.ok) {
-            const logoBytes = await logoRes.arrayBuffer();
-            const contentType = (logoRes.headers.get("content-type") || "").toLowerCase();
-            const isJpg = contentType.includes("jpeg") || contentType.includes("jpg") || /\.jpe?g(\?|$)/i.test(cfgLogoUrl);
-            const logoImg = isJpg ? await pdfDoc.embedJpg(logoBytes) : await pdfDoc.embedPng(logoBytes);
+      // 1. Logo de la empresa en el encabezado izquierdo
+      if (logoImg) {
+        const maxLogoH = 42;
+        const maxLogoW = 90;
+        const scale = Math.min(maxLogoW / logoImg.width, maxLogoH / logoImg.height);
+        const drawW = logoImg.width * scale;
+        const drawH = logoImg.height * scale;
 
-            const maxLogoH = 42;
-            const maxLogoW = 90;
-            const scale = Math.min(maxLogoW / logoImg.width, maxLogoH / logoImg.height);
-            const drawW = logoImg.width * scale;
-            const drawH = logoImg.height * scale;
-
-            page.drawImage(logoImg, {
-              x: 40,
-              y: y - drawH + 10,
-              width: drawW,
-              height: drawH
-            });
-            textStartX = 40 + drawW + 12;
-          }
-        } catch (logoErr) {
-          console.warn("No se pudo incrustar el logo en el PDF:", logoErr);
-        }
+        page.drawImage(logoImg, {
+          x: 40,
+          y: y - drawH + 10,
+          width: drawW,
+          height: drawH
+        });
+        textStartX = 40 + drawW + 12;
       }
 
       // 2. Título y subtítulo a la derecha del logo
@@ -1402,33 +1451,37 @@
       page.drawLine({ start: { x: 40, y }, end: { x: width - 40, y }, thickness: 0.7, color: rgb(0.8, 0.84, 0.88) });
       y -= 18;
 
+      // Datos del médico a la izquierda
       page.drawText(`Médico Prescriptor: Dr. ${medico}`, { x: 40, y, size: 9, font: fontBold });
       page.drawText(`Especialidad: ${esp}`, { x: 40, y: y - 14, size: 9, font });
       page.drawText(`Reg. / Cédula MSP: ${cedMed}`, { x: 40, y: y - 28, size: 9, font });
       page.drawText(`Contacto: ${celMed}`, { x: 40, y: y - 42, size: 9, font });
 
+      // Bloque de firma con QR a la derecha / inferior limpio estilo Softborbt - FirmaEC
       if (firmaInfo) {
-        const boxHeight = 62;
-        const boxY = y - 115;
-        const qrSize = 52;
+        const boxHeight = 64;
+        const boxWidth = 285;
+        const boxX = width - 40 - boxWidth;
+        const boxY = y - 54;
+        const qrSize = 54;
 
-        // Marco blanco limpio estilo FirmaEC
+        // Fondo blanco limpio con borde sutil
         page.drawRectangle({
-          x: 40,
+          x: boxX,
           y: boxY,
-          width: 290,
+          width: boxWidth,
           height: boxHeight,
-          borderColor: rgb(0.75, 0.78, 0.82),
-          borderWidth: 0.7,
+          borderColor: rgb(0.82, 0.85, 0.89),
+          borderWidth: 0.6,
           color: rgb(1, 1, 1)
         });
 
-        // Dibujar el código QR a la izquierda
+        // Código QR a la izquierda
         if (firmaInfo.qrBytes) {
           try {
             const qrImage = await pdfDoc.embedPng(firmaInfo.qrBytes);
             page.drawImage(qrImage, {
-              x: 45,
+              x: boxX + 5,
               y: boxY + 5,
               width: qrSize,
               height: qrSize
@@ -1438,46 +1491,58 @@
           }
         }
 
-        // Texto estilo FirmaEC a la derecha del QR
-        const tx = 104;
-        const cnLines = String(firmaInfo.cn || "").toUpperCase();
+        // Texto limpio a la derecha del QR (solo lo pedido)
+        const tx = boxX + qrSize + 12;
+        const cnUpper = sanitizarTextoPdf(String(firmaInfo.cn || "").toUpperCase());
+
         page.drawText("Firmado electrónicamente por:", {
           x: tx,
           y: boxY + 46,
-          size: 7,
+          size: 7.5,
           font,
           color: rgb(0.25, 0.25, 0.25)
         });
-        page.drawText(sanitizarTextoPdf(cnLines.slice(0, 34)), {
-          x: tx,
-          y: boxY + 34,
-          size: 8.5,
-          font: fontBold,
-          color: rgb(0, 0, 0)
-        });
-        if (cnLines.length > 34) {
-          page.drawText(sanitizarTextoPdf(cnLines.slice(34, 68)), {
+
+        if (cnUpper.length <= 28) {
+          page.drawText(cnUpper, {
             x: tx,
-            y: boxY + 24,
+            y: boxY + 33,
+            size: 9,
+            font: fontBold,
+            color: rgb(0, 0, 0)
+          });
+          page.drawText("Validar en softborbt", {
+            x: tx,
+            y: boxY + 18,
+            size: 7,
+            font,
+            color: rgb(0.35, 0.35, 0.35)
+          });
+        } else {
+          const line1 = cnUpper.slice(0, 28);
+          const line2 = cnUpper.slice(28, 56);
+          page.drawText(line1, {
+            x: tx,
+            y: boxY + 34,
             size: 8.5,
             font: fontBold,
             color: rgb(0, 0, 0)
           });
+          page.drawText(line2, {
+            x: tx,
+            y: boxY + 23,
+            size: 8.5,
+            font: fontBold,
+            color: rgb(0, 0, 0)
+          });
+          page.drawText("Validar en softborbt", {
+            x: tx,
+            y: boxY + 10,
+            size: 7,
+            font,
+            color: rgb(0.35, 0.35, 0.35)
+          });
         }
-        page.drawText(`Validar en FirmaEC | Fecha: ${firmaInfo.fechaHora || ""}`, {
-          x: tx,
-          y: boxY + 13,
-          size: 6,
-          font,
-          color: rgb(0.35, 0.35, 0.35)
-        });
-        page.drawText(`Serial: ${firmaInfo.serial} | SHA-256: ${firmaInfo.hashShort}`, {
-          x: tx,
-          y: boxY + 5,
-          size: 5.5,
-          font,
-          color: rgb(0.45, 0.45, 0.45)
-        });
       }
 
       return await pdfDoc.save();
@@ -1548,15 +1613,25 @@
         // Firma criptográfica SHA-256 sobre el PDF borrador en memoria
         const md = forge.md.sha256.create();
         md.update(forge.util.createBuffer(draftPdfBytes).getBytes());
-        const signatureHex = forge.util.bytesToHex(privateKey.sign(md));
+        privateKey.sign(md);
         const hashShort = md.digest().toHex().slice(0, 18).toUpperCase();
 
+        // Fecha exacta y dirección IP del cliente
         const ahora = new Date();
-        const fechaHoraFirma = ahora.toLocaleDateString("es-EC") + " " + ahora.toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
-        const fecha = document.getElementById('fechaPrescripcion').value;
-        const tieneAnti = document.getElementById('chkAntimicrobiano').checked ? "SI" : "NO";
-        const payloadQR = `FIRMADO POR: ${cn} | SERIAL: ${cert.serialNumber || "N/A"} | HASH: ${hashShort} | ANTIMICROBIANOS: ${tieneAnti} | FECHA: ${fechaHoraFirma}`;
-        const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&format=png&data=${encodeURIComponent(payloadQR)}`;
+        const fechaHoraExacta = formatearFechaHoraExacta(ahora);
+        const clientIp = await obtenerIpCliente();
+
+        // Contenido exacto del QR solicitado
+        const payloadQR =
+          `FIRMADO POR: ${cn}\n` +
+          `RAZON: Firmado digitalmente con Softborbt\n` +
+          `https://www.softborbt.com/\n` +
+          `LOCALIZACION: ${clientIp}\n` +
+          `FECHA: ${fechaHoraExacta}\n` +
+          `Firmado digitalmente con Softborbt\n` +
+          `https://www.softborbt.com/`;
+
+        const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&format=png&data=${encodeURIComponent(payloadQR)}`;
 
         let qrBytes = null;
         try {
@@ -1573,12 +1648,11 @@
           serial: cert.serialNumber || "N/A",
           validTo,
           hashShort,
-          fechaHora: fechaHoraFirma,
-          qrBytes,
-          sigPreview: signatureHex.slice(0, 16).toUpperCase()
+          fechaHora: fechaHoraExacta,
+          qrBytes
         };
 
-        // Re-generar PDF final con el sello visual + QR estilo FirmaEC embebido
+        // Re-generar PDF final con logo + marca de agua + sello visual y QR
         const finalPdfBytes = await generarPdfEnMemoria(firmaInfo);
         signedPdfBase64 = uint8ToBase64(finalPdfBytes);
 
@@ -1591,7 +1665,7 @@
         document.getElementById('qrContainer').innerHTML = `<img id="imgQRGenerated" src="${qrApiUrl}" alt="Código QR de Firma" class="w-full h-full object-contain">`;
         document.getElementById('txtMedico').innerText = String(cn).toUpperCase();
         document.getElementById('txtEsp').innerText = String(currentUser.cargoEsp || "").toUpperCase();
-        document.getElementById('txtFecha').innerText = `SHA256: ${hashShort} | ${fecha}`;
+        document.getElementById('txtFecha').innerText = `Validar en softborbt | ${fechaHoraExacta}`;
         document.getElementById('firmaTexto').classList.remove('hidden');
 
         const statusMsg = document.getElementById('statusMsg');
