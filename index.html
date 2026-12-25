@@ -284,8 +284,39 @@
       <p id="formatoBlancoStatus" class="text-xs font-medium text-amber-400 hidden"></p>
       <p id="formatoBlancoError" class="text-xs font-medium text-rose-400 hidden"></p>
 
-      <div class="flex justify-end border-t border-slate-800 pt-3">
+      <div class="flex items-center justify-between border-t border-slate-800 pt-3 gap-2">
+        <button type="button" onclick="abrirModalHistorialTalonarios()" class="text-[11px] font-semibold text-cyan-400 hover:text-cyan-300 bg-cyan-950/40 border border-cyan-800/60 px-2.5 py-1.5 rounded transition">
+          📂 Ver talonarios generados anteriormente
+        </button>
         <button type="button" onclick="cerrarModalFormatoBlanco()" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL HISTORIAL DE TALONARIOS FÍSICOS -->
+  <div id="modalHistorialTalonarios" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[60] flex items-center justify-center hidden p-4 no-print">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-4xl max-h-[80vh] flex flex-col p-5 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-3">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">📂 Talonarios Generados Anteriormente</h3>
+        <button onclick="cerrarModalHistorialTalonarios()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+      <div class="overflow-y-auto flex-1">
+        <table class="w-full text-left text-xs text-slate-300">
+          <thead class="bg-slate-950 text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="p-2">Fecha</th>
+              <th class="p-2">Tipo</th>
+              <th class="p-2">Desde</th>
+              <th class="p-2">Hasta</th>
+              <th class="p-2 text-center">Cant.</th>
+              <th class="p-2">Responsable</th>
+              <th class="p-2 text-center">Respaldo Drive</th>
+            </tr>
+          </thead>
+          <tbody id="tablaTalonarios" class="divide-y divide-slate-800">
+            <tr><td colspan="7" class="p-4 text-center text-slate-500">Cargando talonarios...</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -718,7 +749,6 @@
     const NOTA_LEGAL_PSICOTROPICOS =
       "Esta receta no es válida para la prescripción ni dispensación de medicamentos estupefacientes o psicotrópicos sujetos a fiscalización (ARCSA / AM 00031-2020).";
 
-    // Lista base de sustancias psicotrópicas / estupefacientes sujetas a fiscalización (DCI y marcas comunes)
     const SUSTANCIAS_CONTROLADAS = [
       "alprazolam", "xanax", "tafil",
       "clonazepam", "rivotril", "clonagin",
@@ -1107,7 +1137,7 @@
       return str;
     }
 
-    // --- TALONARIOS FÍSICOS SECUENCIALES (2 RECETAS POR PÁGINA A4) ---
+    // --- TALONARIOS FÍSICOS SECUENCIALES (2 RECETAS POR PÁGINA A4) + RESPALDO DRIVE ---
     function abrirModalFormatoBlanco() {
       document.getElementById('formatoBlancoError').classList.add('hidden');
       document.getElementById('formatoBlancoStatus').classList.add('hidden');
@@ -1116,6 +1146,51 @@
 
     function cerrarModalFormatoBlanco() {
       document.getElementById('modalFormatoBlanco').classList.add('hidden');
+    }
+
+    function cerrarModalHistorialTalonarios() {
+      document.getElementById('modalHistorialTalonarios').classList.add('hidden');
+    }
+
+    function abrirModalHistorialTalonarios() {
+      const modal = document.getElementById('modalHistorialTalonarios');
+      const tabla = document.getElementById('tablaTalonarios');
+      modal.classList.remove('hidden');
+      tabla.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-cyan-400 font-semibold animate-pulse">⏳ Cargando talonarios generados...</td></tr>';
+
+      const url = `${API_PROXY_URL}?action=getTalonarios&clientSheetId=${encodeURIComponent(currentEmpresa.clientSheetId)}&_t=${Date.now()}`;
+      fetch(url, { redirect: "follow" })
+        .then(res => res.json())
+        .then(data => {
+          const lista = Array.isArray(data) ? data : [];
+          if (lista.length === 0) {
+            tabla.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-500">Aún no se han generado talonarios físicos.</td></tr>';
+            return;
+          }
+          let html = '';
+          lista.forEach(t => {
+            html += `
+              <tr class="hover:bg-slate-800 transition">
+                <td class="p-2 border-b border-slate-800/50">${escapeHtmlCie(formatearFechaLimpia(t.fecha) || '-')}</td>
+                <td class="p-2 border-b border-slate-800/50 font-medium text-white">${escapeHtmlCie(t.tipo || '-')}</td>
+                <td class="p-2 border-b border-slate-800/50 font-mono text-[10px] text-blue-400">${escapeHtmlCie(t.desde || '-')}</td>
+                <td class="p-2 border-b border-slate-800/50 font-mono text-[10px] text-blue-400">${escapeHtmlCie(t.hasta || '-')}</td>
+                <td class="p-2 border-b border-slate-800/50 text-center font-bold">${escapeHtmlCie(String(t.cantidad || '-'))}</td>
+                <td class="p-2 border-b border-slate-800/50">${escapeHtmlCie(t.responsable || '-')}</td>
+                <td class="p-2 border-b border-slate-800/50 text-center">
+                  ${t.pdfUrl
+                    ? `<a href="${escapeHtmlCie(t.pdfUrl)}" target="_blank" class="bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 rounded text-[10px] font-semibold inline-flex items-center gap-1 transition shadow">⬇️ Descargar / Ver PDF</a>`
+                    : '<span class="text-[10px] text-slate-500">Sin archivo</span>'}
+                </td>
+              </tr>
+            `;
+          });
+          tabla.innerHTML = html;
+        })
+        .catch(err => {
+          console.error("Error obteniendo talonarios:", err);
+          tabla.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-rose-400">⚠️ No se pudo cargar la lista de talonarios.</td></tr>';
+        });
     }
 
     async function generarTalonarioFisico(seriesKey) {
@@ -1141,7 +1216,6 @@
       const year = new Date().getFullYear();
 
       try {
-        // Consultar el último número para mostrar confirmación exacta
         const stRes = await fetch(`${API_PROXY_URL}?action=getSeqStatus&clientSheetId=${encodeURIComponent(currentEmpresa.clientSheetId)}&_t=${Date.now()}`);
         const stData = await stRes.json();
         const ultimo = esAtm ? (Number(stData.seqFAtm || 0) || 0) : (Number(stData.seqFGen || 0) || 0);
@@ -1151,16 +1225,17 @@
         const ok = confirm(
           `Se generará un talonario físico (${tipoLabel}) de ${cantidad} recetas\n` +
           `desde ${proxInicio} hasta ${proxFin}\n` +
-          `(${Math.ceil(cantidad / 2)} páginas A4, 2 recetas por hoja).\n\n¿Desea continuar?`
+          `(${Math.ceil(cantidad / 2)} páginas A4, 2 recetas por hoja).\n\n` +
+          `También se guardará una copia de respaldo en Google Drive.\n¿Desea continuar?`
         );
         if (!ok) return;
 
         btnGen.disabled = true;
         btnAtm.disabled = true;
         statusBox.innerText = "⏳ Reservando secuenciales y armando PDF multipágina...";
+        statusBox.className = "text-xs font-medium text-amber-400";
         statusBox.classList.remove('hidden');
 
-        // Reserva atómica con LockService en CONFIG y registro en hoja TALONARIOS
         const res = await fetch(API_PROXY_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1178,7 +1253,6 @@
           throw new Error((reserve && reserve.message) || "No se pudo reservar el rango de secuenciales.");
         }
 
-        // Construir PDF multipágina (2 recetas por hoja A4)
         const { PDFDocument, StandardFonts, rgb } = PDFLib;
         const pdfDoc = await PDFDocument.create();
         const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
@@ -1230,7 +1304,6 @@
           y -= 31;
           page.drawLine({ start: { x: marginX, y }, end: { x: A4_W - marginX, y }, thickness: 1, color: rgb(0.06, 0.09, 0.16) });
 
-          // Datos paciente (líneas para llenar a mano)
           y -= 15;
           page.drawText("Fecha: ___/___/______", { x: marginX, y, size: 7.5, font: fontBold });
           page.drawText("Paciente: ____________________________________________", { x: 145, y, size: 7.5, font: fontBold });
@@ -1242,7 +1315,6 @@
           page.drawText("Diag.: [ ] Def.  [ ] Pres.", { x: 315, y, size: 7.5, font: fontBold });
           page.drawText("Alergias: ______________", { x: 430, y, size: 7.5, font: fontBold });
 
-          // Caja Prescripción Rx
           y -= 10;
           const rxH = 128;
           page.drawRectangle({
@@ -1254,7 +1326,6 @@
           });
           y -= (rxH + 8);
 
-          // Caja Indicaciones
           const indH = 78;
           page.drawRectangle({
             x: marginX, y: y - indH, width: A4_W - marginX * 2, height: indH,
@@ -1278,12 +1349,10 @@
             y -= 10;
           }
 
-          // Firma médico
           page.drawText("Médico Prescriptor: _______________________________", { x: marginX, y, size: 7.5, font: fontBold });
           page.drawText("Reg. MSP / Cédula: ____________________", { x: 270, y, size: 7.5, font: fontBold });
           page.drawText("Firma y Sello: ________________", { x: 435, y, size: 7.5, font: fontBold });
 
-          // Nota legal al pie de cada receta física
           page.drawText(NOTA_LEGAL_PSICOTROPICOS, {
             x: marginX + 18, y: yTop - HALF_H + 14, size: 5.5, font, color: rgb(0.45, 0.45, 0.45)
           });
@@ -1294,7 +1363,6 @@
           const codeTop = `${reserve.prefix}-${reserve.year}-${String(n).padStart(6, "0")}`;
           drawRecetaFisica(page, A4_H, codeTop);
 
-          // Línea punteada de corte al centro
           page.drawLine({
             start: { x: 18, y: HALF_H },
             end: { x: A4_W - 18, y: HALF_H },
@@ -1310,17 +1378,41 @@
         }
 
         const pdfBytes = await pdfDoc.save();
+        const fileName = `Talonario_${reserve.startCode}_al_${reserve.endCode}.pdf`;
+
+        // 1. Descarga directa en el dispositivo del médico
         const blob = new Blob([pdfBytes], { type: "application/pdf" });
         const dlUrl = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = dlUrl;
-        a.download = `Talonario_${reserve.startCode}_al_${reserve.endCode}.pdf`;
+        a.download = fileName;
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(dlUrl), 3000);
 
-        statusBox.innerText = `✅ Talonario descargado: ${reserve.startCode} al ${reserve.endCode}.`;
+        // 2. Respaldo automático en Google Drive + link en pestaña TALONARIOS
+        statusBox.innerText = "⏳ Guardando copia de respaldo en Google Drive...";
+        const pdfBase64 = uint8ToBase64(pdfBytes);
+        const saveRes = await fetch(API_PROXY_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "saveTalonarioPdf",
+            clientSheetId: currentEmpresa.clientSheetId,
+            idCarpeta: extraerDriveId(cfg.idCarpeta),
+            rowIndex: reserve.rowIndex,
+            fileName,
+            pdfBase64
+          })
+        });
+        const saveData = await saveRes.json();
+
+        if (saveData && saveData.status === "SUCCESS") {
+          statusBox.innerText = `✅ Talonario descargado y respaldado en Drive: ${reserve.startCode} al ${reserve.endCode}.`;
+        } else {
+          statusBox.innerText = `⚠️ Talonario descargado (${reserve.startCode} al ${reserve.endCode}), pero falló el respaldo en Drive.`;
+        }
         statusBox.className = "text-xs font-medium text-emerald-400";
       } catch (err) {
         console.error("Error generando talonario:", err);
@@ -1992,7 +2084,6 @@
         }
       }
 
-      // Nota legal al pie sobre estupefacientes/psicotrópicos
       page.drawText(NOTA_LEGAL_PSICOTROPICOS, {
         x: 42,
         y: 26,
@@ -2054,7 +2145,6 @@
       btn.innerText = "Asignando secuencial...";
 
       try {
-        // Opción A: reservar secuencial atómico con LockService si aún no tiene uno en esta receta
         if (!currentSecuencial) {
           const esAtm = document.getElementById('chkAntimicrobiano').checked;
           const series = esAtm ? "D-ATM" : "D-GEN";
