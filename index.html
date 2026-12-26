@@ -385,7 +385,7 @@
       <div id="firmaStepConfirm" class="space-y-4">
         <div class="bg-amber-950/50 border border-amber-700/60 rounded-lg p-3 text-xs text-amber-200 leading-relaxed">
           ⚠️ <strong>¿Está seguro de que todos los datos están correctos?</strong><br>
-          Se asignará un <strong>número secuencial único</strong> y, una vez generada la receta, no se puede eliminar (solo anular).
+          Se asignará un <strong>número secuencial único</strong> y, al firmar, la receta se guardará automáticamente en la nube (no se puede eliminar, solo anular).
         </div>
         <div class="flex justify-end space-x-2">
           <button type="button" onclick="cerrarFirmaModal()" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">Cancelar</button>
@@ -461,7 +461,7 @@
       <!-- Paso 3b: Firma con credenciales de acceso -->
       <div id="firmaStepCredenciales" class="space-y-3 hidden">
         <p class="text-[11px] text-slate-300 bg-slate-950 border border-slate-800 rounded p-2 leading-relaxed">
-          🔑 Ingrese la <strong>contraseña con la que inicia sesión</strong> en el sistema para validar y firmar electrónicamente esta receta.
+          🔑 Ingrese la <strong>contraseña con la que inicia sesión</strong> en el sistema para validar, firmar y guardar automáticamente esta receta.
         </p>
 
         <div>
@@ -580,7 +580,7 @@
           </div>
         </div>
 
-        <form id="recetaForm" onsubmit="enviarReceta(event)" class="space-y-4">
+        <form id="recetaForm" onsubmit="event.preventDefault(); abrirModalFirma();" class="space-y-4">
           
           <div class="section-block bg-slate-950/60 p-4 rounded-lg border border-slate-800">
             <h2 class="font-semibold text-slate-200 text-sm mb-3 border-b border-slate-800 pb-1 flex items-center justify-between">
@@ -605,9 +605,13 @@
               </div>
 
               <div>
-                <label class="block text-xs font-medium text-slate-400">Edad (Años)</label>
-                <input type="number" id="pacienteEdad" oninput="validarEdadPaciente(this.value)" placeholder="Ej: 28" class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900 text-white focus:outline-none focus:border-blue-500" required>
-                <p id="alertaEdad" class="text-[10px] text-amber-400 font-semibold mt-1 hidden">⚠️ Para menores de 5 años, especifique la edad en AÑOS y MESES en las observaciones.</p>
+                <label class="block text-xs font-medium text-slate-400">Fecha de Nacimiento</label>
+                <input type="date" id="pacienteFechaNac" onchange="calcularEdadDesdeFechaNac()" class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900 text-white text-xs focus:outline-none focus:border-blue-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-400">Edad (Auto-calculada)</label>
+                <input type="text" id="pacienteEdad" readonly placeholder="Se calcula automático" class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900/80 text-emerald-400 font-semibold text-xs cursor-not-allowed" required>
               </div>
 
               <div>
@@ -621,17 +625,17 @@
                 <p id="cie10StatusInline" class="text-[10px] font-medium mt-1 no-print hidden"></p>
               </div>
 
+              <div class="md:col-span-3">
+                <label class="block text-xs font-medium text-slate-400">Diagnóstico / Descripción</label>
+                <input type="text" id="pacienteDiagnostico" placeholder="Ej: Hiperlipidemia mixta" class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900 text-white focus:outline-none focus:border-blue-500" required>
+              </div>
+
               <div>
                 <label class="block text-xs font-medium text-slate-400">Tipo de Diagnóstico</label>
                 <select id="tipoDiag" class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900 text-white focus:outline-none focus:border-blue-500">
                   <option value="Definitivo" selected>Definitivo</option>
                   <option value="Presuntivo">Presuntivo</option>
                 </select>
-              </div>
-
-              <div class="md:col-span-4">
-                <label class="block text-xs font-medium text-slate-400">Diagnóstico / Descripción</label>
-                <input type="text" id="pacienteDiagnostico" placeholder="Ej: Hiperlipidemia mixta" class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900 text-white focus:outline-none focus:border-blue-500" required>
               </div>
 
               <div class="md:col-span-4">
@@ -677,45 +681,39 @@
 
           <div class="section-block bg-slate-950/60 p-4 rounded-lg border border-slate-800">
             <h2 class="font-semibold text-slate-200 text-sm mb-2 border-b border-slate-800 pb-1">3. DATOS DEL ESPECIALISTA PRESCRIPTOR</h2>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-sm">
               <div>
                 <label class="block text-xs font-medium text-slate-400">Nombre del Médico</label>
-                <input type="text" id="medicoNombre" readonly class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900/80 text-slate-300 font-semibold cursor-not-allowed">
+                <input type="text" id="medicoNombre" readonly class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900/80 text-slate-300 font-semibold text-xs cursor-not-allowed">
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-400">Especialidad</label>
-                <input type="text" id="medicoEspecialidad" readonly class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900/80 text-slate-300 font-semibold cursor-not-allowed">
+                <input type="text" id="medicoEspecialidad" readonly class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900/80 text-slate-300 font-semibold text-xs cursor-not-allowed">
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-400">Cédula / Reg. MSP</label>
-                <input type="text" id="medicoCedula" readonly class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900/80 text-slate-300 font-semibold cursor-not-allowed">
+                <label class="block text-xs font-medium text-slate-400">Cédula</label>
+                <input type="text" id="medicoCedula" readonly class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900/80 text-slate-300 font-semibold text-xs cursor-not-allowed">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-400">Reg. Senescyt</label>
+                <input type="text" id="medicoSenescyt" readonly placeholder="Sin registro" class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900/80 text-slate-300 font-semibold text-xs cursor-not-allowed">
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-400">Teléfono / Celular</label>
-                <input type="text" id="medicoCelular" placeholder="Ej: 0999999999" class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900 text-white focus:outline-none focus:border-blue-500 font-semibold">
+                <input type="text" id="medicoCelular" placeholder="Ej: 0999999999" class="w-full mt-1 p-2 border border-slate-800 rounded bg-slate-900 text-white text-xs focus:outline-none focus:border-blue-500 font-semibold">
               </div>
             </div>
           </div>
 
           <div class="section-block flex flex-col md:flex-row items-center justify-between bg-slate-950 p-4 rounded-lg border border-slate-800 gap-4">
             <div class="no-print space-y-2 w-full md:w-auto">
-              <div class="flex flex-wrap gap-2">
-                <button type="button" id="btnAbrirFirma" onclick="abrirModalFirma()" class="bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold py-2 px-3 rounded text-xs shadow transition">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btnAbrirFirma" onclick="abrirModalFirma()" class="bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold py-2.5 px-4 rounded text-xs shadow transition">
                   🖋️ Validar y Firmar
                 </button>
-                <button type="submit" id="btnGuardar" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold py-2 px-3 rounded text-xs shadow transition">
-                  💾 Guardar en Sheet
-                </button>
-                <button type="button" onclick="imprimirPDFLocal()" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2 px-3 rounded text-xs shadow transition">
-                  🖨️ Imprimir Local (PDF Drive)
-                </button>
-                
-                <button type="button" onclick="enviarPorWhatsAppDirecto()" class="bg-[#25D366] hover:bg-[#128C7E] text-slate-950 font-bold py-2 px-3 rounded text-xs shadow transition flex items-center gap-1.5">
-                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.572-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
-                  </svg>
-                  <span>Enviar por WhatsApp</span>
-                </button>
+                <a id="linkVerPdfRecienGuardado" href="#" target="_blank" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 px-3 rounded text-xs shadow transition">
+                  👁️ Ver / Imprimir PDF
+                </a>
               </div>
               <p id="statusMsg" class="text-xs font-medium text-slate-400"></p>
             </div>
@@ -774,6 +772,46 @@
     let recetasCache = [];
     let bloqueoPsicotropicoActivo = false;
 
+    function calcularEdadDesdeFechaNac() {
+      const val = document.getElementById('pacienteFechaNac').value;
+      const edadInput = document.getElementById('pacienteEdad');
+      if (!val) {
+        edadInput.value = "";
+        return;
+      }
+
+      const [y, m, d] = val.split("-").map(Number);
+      const dob = new Date(y, m - 1, d);
+      const hoy = new Date();
+      if (isNaN(dob.getTime()) || dob > hoy) {
+        edadInput.value = "";
+        return;
+      }
+
+      let years = hoy.getFullYear() - dob.getFullYear();
+      let months = hoy.getMonth() - dob.getMonth();
+      let days = hoy.getDate() - dob.getDate();
+
+      if (days < 0) {
+        months -= 1;
+        const prevMonthLastDay = new Date(hoy.getFullYear(), hoy.getMonth(), 0).getDate();
+        days += prevMonthLastDay;
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+
+      if (years < 5) {
+        const yTxt = `${years} ${years === 1 ? "año" : "años"}`;
+        const mTxt = `${months} ${months === 1 ? "mes" : "meses"}`;
+        const dTxt = `${days} ${days === 1 ? "día" : "días"}`;
+        edadInput.value = `${yTxt} ${mTxt} ${dTxt}`;
+      } else {
+        edadInput.value = `${years} años`;
+      }
+    }
+
     function normalizarTextoControl(txt) {
       return String(txt || "")
         .toLowerCase()
@@ -797,21 +835,18 @@
 
       const alertaBox = document.getElementById('alertaPsicotropico');
       const btnFirma = document.getElementById('btnAbrirFirma');
-      const btnGuardar = document.getElementById('btnGuardar');
 
       if (encontrada) {
         bloqueoPsicotropicoActivo = true;
         alertaBox.innerHTML = `⛔ <strong>Sustancia sujeta a fiscalización detectada (${escapeHtmlCie(encontrada.toUpperCase())}).</strong><br>De acuerdo con la normativa de ARCSA / MSP, los estupefacientes y psicotrópicos deben prescribirse únicamente en <strong>Receta Especial</strong>. Retire este medicamento para continuar.`;
         alertaBox.classList.remove('hidden');
         if (btnFirma) btnFirma.disabled = true;
-        if (btnGuardar) btnGuardar.disabled = true;
         return false;
       } else {
         bloqueoPsicotropicoActivo = false;
         alertaBox.classList.add('hidden');
         alertaBox.innerHTML = "";
         if (btnFirma) btnFirma.disabled = false;
-        if (btnGuardar) btnGuardar.disabled = false;
         return true;
       }
     }
@@ -1111,20 +1146,12 @@
       document.getElementById('medicoNombre').value = user.nombre;
       document.getElementById('medicoEspecialidad').value = user.cargoEsp;
       document.getElementById('medicoCedula').value = String(user.cedula);
+      document.getElementById('medicoSenescyt').value = String(user.registroSenescyt || "");
       document.getElementById('medicoCelular').value = String(user.celular || "");
     }
 
     function cerrarSesion() {
       location.reload();
-    }
-
-    function validarEdadPaciente(val) {
-      const alerta = document.getElementById('alertaEdad');
-      if (val !== "" && parseInt(val) < 5) {
-        alerta.classList.remove('hidden');
-      } else {
-        alerta.classList.add('hidden');
-      }
     }
 
     function extraerDriveId(rawValue) {
@@ -1137,7 +1164,7 @@
       return str;
     }
 
-    // --- TALONARIOS FÍSICOS SECUENCIALES (2 RECETAS POR PÁGINA A4) + RESPALDO DRIVE ---
+    // --- TALONARIOS FÍSICOS SECUENCIALES (2 RECETAS POR PÁGINA A4) + DISPENSACIÓN FARMACIA ---
     function abrirModalFormatoBlanco() {
       document.getElementById('formatoBlancoError').classList.add('hidden');
       document.getElementById('formatoBlancoStatus').classList.add('hidden');
@@ -1273,12 +1300,12 @@
 
         const drawRecetaFisica = (page, yTop, seqCode) => {
           const marginX = 28;
-          let y = yTop - 24;
+          let y = yTop - 22;
           let titleX = marginX;
 
           if (logoImg) {
-            const maxH = 28;
-            const maxW = 58;
+            const maxH = 26;
+            const maxW = 56;
             const sc = Math.min(maxW / logoImg.width, maxH / logoImg.height);
             const dw = logoImg.width * sc;
             const dh = logoImg.height * sc;
@@ -1288,73 +1315,86 @@
 
           page.drawText(empNombre.toUpperCase().slice(0, 42), { x: titleX, y, size: 10.5, font: fontBold, color: rgb(0.06, 0.09, 0.16) });
           page.drawText(esAtm ? "RECETA FÍSICA — ANTIMICROBIANOS" : "RECETA FÍSICA — GENERAL", {
-            x: titleX, y: y - 12, size: 7.5, font: fontBold, color: esAtm ? rgb(0.72, 0.11, 0.11) : rgb(0.15, 0.39, 0.92)
+            x: titleX, y: y - 11, size: 7.5, font: fontBold, color: esAtm ? rgb(0.72, 0.11, 0.11) : rgb(0.15, 0.39, 0.92)
           });
 
           const seqW = fontBold.widthOfTextAtSize(seqCode, 9);
           page.drawText(seqCode, { x: A4_W - marginX - seqW, y, size: 9, font: fontBold, color: rgb(0.72, 0.11, 0.11) });
-          const vigTxt = esAtm ? "Vigencia: 3 días" : "AM 00031-2020 MSP";
-          const vigW = font.widthOfTextAtSize(vigTxt, 6.5);
-          page.drawText(vigTxt, { x: A4_W - marginX - vigW, y: y - 11, size: 6.5, font, color: rgb(0.35, 0.35, 0.35) });
+          const vigTxt = esAtm ? "Vigencia: 3 días | RETENER RECETA" : "AM 00031-2020 MSP";
+          const vigW = font.widthOfTextAtSize(vigTxt, 6.2);
+          page.drawText(vigTxt, { x: A4_W - marginX - vigW, y: y - 10, size: 6.2, font, color: esAtm ? rgb(0.72, 0.11, 0.11) : rgb(0.35, 0.35, 0.35) });
 
           if (contactLine) {
-            page.drawText(contactLine.slice(0, 110), { x: marginX, y: y - 24, size: 6.2, font, color: rgb(0.35, 0.4, 0.48) });
+            page.drawText(contactLine.slice(0, 110), { x: marginX, y: y - 22, size: 6, font, color: rgb(0.35, 0.4, 0.48) });
           }
 
-          y -= 31;
+          y -= 28;
           page.drawLine({ start: { x: marginX, y }, end: { x: A4_W - marginX, y }, thickness: 1, color: rgb(0.06, 0.09, 0.16) });
 
-          y -= 15;
-          page.drawText("Fecha: ___/___/______", { x: marginX, y, size: 7.5, font: fontBold });
-          page.drawText("Paciente: ____________________________________________", { x: 145, y, size: 7.5, font: fontBold });
-          page.drawText("Edad: ______", { x: 485, y, size: 7.5, font: fontBold });
+          y -= 13;
+          page.drawText("Fecha: ___/___/______", { x: marginX, y, size: 7.2, font: fontBold });
+          page.drawText("Paciente: ____________________________________________", { x: 142, y, size: 7.2, font: fontBold });
+          page.drawText("Edad: ______", { x: 485, y, size: 7.2, font: fontBold });
 
-          y -= 15;
-          page.drawText("Cédula: ________________", { x: marginX, y, size: 7.5, font: fontBold });
-          page.drawText("CIE-10/11: ____________", { x: 175, y, size: 7.5, font: fontBold });
-          page.drawText("Diag.: [ ] Def.  [ ] Pres.", { x: 315, y, size: 7.5, font: fontBold });
-          page.drawText("Alergias: ______________", { x: 430, y, size: 7.5, font: fontBold });
+          y -= 13;
+          page.drawText("Cédula: ________________", { x: marginX, y, size: 7.2, font: fontBold });
+          page.drawText("CIE-10/11: ____________", { x: 175, y, size: 7.2, font: fontBold });
+          page.drawText("Diag.: [ ] Def.  [ ] Pres.", { x: 315, y, size: 7.2, font: fontBold });
+          page.drawText("Alergias: ______________", { x: 430, y, size: 7.2, font: fontBold });
 
-          y -= 10;
-          const rxH = 128;
+          y -= 8;
+          const rxH = 114;
           page.drawRectangle({
             x: marginX, y: y - rxH, width: A4_W - marginX * 2, height: rxH,
             borderColor: rgb(0.75, 0.78, 0.83), borderWidth: 0.8, color: rgb(0.99, 0.99, 1)
           });
           page.drawText("PRESCRIPCIÓN MÉDICA (Rx) — DCI, Forma, Concentración, Vía, Cantidad (números y letras):", {
-            x: marginX + 6, y: y - 11, size: 6.5, font: fontBold, color: rgb(0.12, 0.23, 0.54)
+            x: marginX + 6, y: y - 10, size: 6.3, font: fontBold, color: rgb(0.12, 0.23, 0.54)
           });
-          y -= (rxH + 8);
+          y -= (rxH + 6);
 
-          const indH = 78;
+          const indH = 68;
           page.drawRectangle({
             x: marginX, y: y - indH, width: A4_W - marginX * 2, height: indH,
             borderColor: rgb(0.75, 0.78, 0.83), borderWidth: 0.8, color: rgb(0.99, 0.99, 1)
           });
           page.drawText("INDICACIONES / POSOLOGÍA (Dosis, Frecuencia y Duración):", {
-            x: marginX + 6, y: y - 11, size: 6.5, font: fontBold, color: rgb(0.12, 0.23, 0.54)
+            x: marginX + 6, y: y - 10, size: 6.3, font: fontBold, color: rgb(0.12, 0.23, 0.54)
           });
-          y -= (indH + 10);
+          y -= (indH + 8);
 
           if (esAtm) {
             page.drawRectangle({
-              x: marginX, y: y - 18, width: A4_W - marginX * 2, height: 18,
+              x: marginX, y: y - 16, width: A4_W - marginX * 2, height: 16,
               borderColor: rgb(0.72, 0.11, 0.11), borderWidth: 0.7, color: rgb(0.99, 0.95, 0.95)
             });
             page.drawText("Esta receta contiene antimicrobianos. Vigencia máxima de 3 días a partir de su prescripción (AM 00031-2020 MSP).", {
-              x: marginX + 35, y: y - 12, size: 6.5, font: fontBold, color: rgb(0.6, 0.11, 0.11)
+              x: marginX + 35, y: y - 11, size: 6.3, font: fontBold, color: rgb(0.6, 0.11, 0.11)
             });
-            y -= 26;
+            y -= 23;
           } else {
-            y -= 10;
+            y -= 8;
           }
 
-          page.drawText("Médico Prescriptor: _______________________________", { x: marginX, y, size: 7.5, font: fontBold });
-          page.drawText("Reg. MSP / Cédula: ____________________", { x: 270, y, size: 7.5, font: fontBold });
-          page.drawText("Firma y Sello: ________________", { x: 435, y, size: 7.5, font: fontBold });
+          page.drawText("Médico Prescriptor: ____________________________", { x: marginX, y, size: 7.2, font: fontBold });
+          page.drawText("Céd. / Reg. Senescyt: __________________", { x: 258, y, size: 7.2, font: fontBold });
+          page.drawText("Firma y Sello: ________________", { x: 435, y, size: 7.2, font: fontBold });
+
+          // Franja compacta de Dispensación (Farmacia)
+          y -= 10;
+          page.drawLine({ start: { x: marginX, y }, end: { x: A4_W - marginX, y }, thickness: 0.5, dashArray: [2, 2], color: rgb(0.7, 0.74, 0.8) });
+          y -= 9;
+          page.drawText("ESPACIO PARA DISPENSACIÓN (FARMACIA)", { x: marginX, y, size: 5.8, font: fontBold, color: rgb(0.3, 0.35, 0.42) });
+          if (esAtm) {
+            page.drawText("RETENER RECETA", { x: A4_W - marginX - 58, y, size: 5.8, font: fontBold, color: rgb(0.72, 0.11, 0.11) });
+          }
+          y -= 10;
+          page.drawText("Fecha entrega: ___/___/_____     Cant. entregada: _____________     Firma/Sello Farmacia: _________________________", {
+            x: marginX, y, size: 6.3, font, color: rgb(0.25, 0.28, 0.33)
+          });
 
           page.drawText(NOTA_LEGAL_PSICOTROPICOS, {
-            x: marginX + 18, y: yTop - HALF_H + 14, size: 5.5, font, color: rgb(0.45, 0.45, 0.45)
+            x: marginX + 18, y: yTop - HALF_H + 12, size: 5.4, font, color: rgb(0.45, 0.45, 0.45)
           });
         };
 
@@ -1380,7 +1420,6 @@
         const pdfBytes = await pdfDoc.save();
         const fileName = `Talonario_${reserve.startCode}_al_${reserve.endCode}.pdf`;
 
-        // 1. Descarga directa en el dispositivo del médico
         const blob = new Blob([pdfBytes], { type: "application/pdf" });
         const dlUrl = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -1391,7 +1430,6 @@
         a.remove();
         setTimeout(() => URL.revokeObjectURL(dlUrl), 3000);
 
-        // 2. Respaldo automático en Google Drive + link en pestaña TALONARIOS
         statusBox.innerText = "⏳ Guardando copia de respaldo en Google Drive...";
         const pdfBase64 = uint8ToBase64(pdfBytes);
         const saveRes = await fetch(API_PROXY_URL, {
@@ -1469,10 +1507,14 @@
           "Tipo": esAtm ? "Antimicrobiano" : "General",
           "Estado": r.estado || "ACTIVA",
           "Fecha Anulación": r.fechaAnulacion || "",
+          "Motivo Anulación": r.motivoAnulacion || "",
+          "Anulado por": r.anuladoPor || "",
           "Paciente": r.paciente || "",
           "Cédula Paciente": r.cedula || "",
+          "Edad": r.edad || "",
           "CIE-11 / CIE-10": r.cie || "",
           "Médico Prescriptor": `${r.medico || ""}${r.especialidad ? " (" + r.especialidad + ")" : ""}`,
+          "Reg. Senescyt": r.registroSenescyt || "",
           "Link / URL de la Receta": r.pdfUrl || ""
         };
       });
@@ -1708,7 +1750,7 @@
       return c11 || c10 || "";
     }
 
-    // --- FLUJO HÍBRIDO DE FIRMA (.P12 O CREDENCIALES) + SECUENCIAL OPCIÓN A ---
+    // --- FLUJO HÍBRIDO DE FIRMA (.P12 O CREDENCIALES) + GUARDADO AUTOMÁTICO EN LA NUBE ---
     function abrirModalFirma() {
       if (!verificarSustanciasControladas()) {
         alert("⛔ Esta receta contiene una sustancia psicotrópica o estupefaciente sujeta a fiscalización. Retire el medicamento para continuar.");
@@ -1717,8 +1759,13 @@
 
       const paciente = document.getElementById('pacienteNombre').value.trim();
       const prescripcion = document.getElementById('prescripcionRx').value.trim();
+      const edadVal = document.getElementById('pacienteEdad').value.trim();
       if (!paciente || !prescripcion) {
         alert("Complete al menos el nombre del paciente y la prescripción antes de validar y firmar.");
+        return;
+      }
+      if (!edadVal) {
+        alert("Seleccione la Fecha de Nacimiento del paciente para calcular automáticamente la edad.");
         return;
       }
 
@@ -1833,7 +1880,7 @@
       const fecha = sanitizarTextoPdf(document.getElementById('fechaPrescripcion').value);
       const paciente = sanitizarTextoPdf(document.getElementById('pacienteNombre').value);
       const cedulaPac = sanitizarTextoPdf(document.getElementById('pacienteCedula').value);
-      const edad = sanitizarTextoPdf(document.getElementById('pacienteEdad').value);
+      const edadTxt = sanitizarTextoPdf(document.getElementById('pacienteEdad').value);
       const cie11 = sanitizarTextoPdf(document.getElementById('cie11Codigo').value);
       const cie10 = sanitizarTextoPdf(document.getElementById('cie10Codigo').value);
       const tipoDiag = sanitizarTextoPdf(document.getElementById('tipoDiag').value);
@@ -1845,6 +1892,7 @@
       const medico = sanitizarTextoPdf(currentUser.nombre);
       const esp = sanitizarTextoPdf(currentUser.cargoEsp);
       const cedMed = sanitizarTextoPdf(currentUser.cedula);
+      const regSenescyt = sanitizarTextoPdf(currentUser.registroSenescyt || "");
       const celMed = sanitizarTextoPdf(document.getElementById('medicoCelular').value || "N/A");
 
       const cfgLogoUrl = cfg.logoGithub || currentEmpresa.logoUrl || DEFAULT_BPV_LOGO_URL;
@@ -1947,7 +1995,7 @@
       };
 
       drawPair("Fecha", fecha, "Paciente", paciente.slice(0, 32));
-      drawPair("Cédula/Pas.", cedulaPac, "Edad", `${edad} años`);
+      drawPair("Cédula/Pas.", cedulaPac, "Edad", edadTxt);
       drawPair("CIE-11", cie11 || "N/A", "CIE-10", cie10 || "N/A");
       drawPair("Tipo Diag.", tipoDiag, "", "");
       page.drawText("Diagnóstico:", { x: 40, y, size: 9, font: fontBold });
@@ -1997,8 +2045,13 @@
 
       page.drawText(`Médico Prescriptor: Dr. ${medico}`, { x: 40, y, size: 9, font: fontBold });
       page.drawText(`Especialidad: ${esp}`, { x: 40, y: y - 14, size: 9, font });
-      page.drawText(`Reg. / Cédula MSP: ${cedMed}`, { x: 40, y: y - 28, size: 9, font });
-      page.drawText(`Contacto: ${celMed}`, { x: 40, y: y - 42, size: 9, font });
+      page.drawText(`Cédula: ${cedMed}`, { x: 40, y: y - 28, size: 9, font });
+      if (regSenescyt) {
+        page.drawText(`Reg. Senescyt: ${regSenescyt}`, { x: 40, y: y - 42, size: 9, font });
+        page.drawText(`Contacto: ${celMed}`, { x: 40, y: y - 56, size: 9, font });
+      } else {
+        page.drawText(`Contacto: ${celMed}`, { x: 40, y: y - 42, size: 9, font });
+      }
 
       if (firmaInfo) {
         const boxHeight = 64;
@@ -2099,9 +2152,11 @@
       const ahora = new Date();
       const fechaHoraExacta = formatearFechaHoraExacta(ahora);
       const clientIp = await obtenerIpCliente();
+      const regSenescyt = (currentUser && currentUser.registroSenescyt) ? String(currentUser.registroSenescyt).trim() : "";
 
       const payloadQR =
         `FIRMADO POR: ${cn}\n` +
+        (regSenescyt ? `Reg. Senescyt: ${regSenescyt}\n` : "") +
         (currentSecuencial ? `SECUENCIAL: ${currentSecuencial}\n` : "") +
         `RAZON: Firmado digitalmente con Softborbt\n` +
         `https://www.softborbt.com/\n` +
@@ -2133,10 +2188,26 @@
       document.getElementById('firmaTexto').classList.remove('hidden');
 
       const statusMsg = document.getElementById('statusMsg');
-      statusMsg.innerText = `✅ PDF ${currentSecuencial} firmado (${metodoLabel}) — ${cn}. Listo para guardar en Drive/Sheet.`;
-      statusMsg.className = "text-xs font-medium text-emerald-400";
+      statusMsg.innerText = `⏳ Guardando receta ${currentSecuencial} firmada (${metodoLabel}) en la nube...`;
+      statusMsg.className = "text-xs font-medium text-amber-400";
 
       cerrarFirmaModal();
+
+      // Guardado automático en Google Drive y Google Sheets al firmar
+      try {
+        const pdfUrl = await guardarRecetaPromesa();
+        statusMsg.innerText = `✅ ¡Receta médica ${currentSecuencial} guardada correctamente en la nube!`;
+        statusMsg.className = "text-xs font-medium text-emerald-400";
+
+        const quickLink = document.getElementById('linkVerPdfRecienGuardado');
+        quickLink.href = pdfUrl;
+        quickLink.classList.remove('hidden');
+        document.getElementById('btnAbrirFirma').disabled = true;
+      } catch (saveErr) {
+        console.error(saveErr);
+        statusMsg.innerText = `❌ La receta se firmó, pero hubo un error al guardarla en la nube: ${saveErr}`;
+        statusMsg.className = "text-xs font-medium text-rose-400";
+      }
     }
 
     async function confirmarYGenerarPdfBorrador() {
@@ -2204,7 +2275,7 @@
       }
 
       btnFirma.disabled = true;
-      btnFirma.innerText = "Firmando localmente...";
+      btnFirma.innerText = "Firmando y guardando...";
 
       try {
         const arrayBuf = await fileInput.files[0].arrayBuffer();
@@ -2281,7 +2352,7 @@
         }
 
         document.getElementById('confirmCredPass').value = '';
-        btnFirma.innerText = "Firmando PDF...";
+        btnFirma.innerText = "Firmando y guardando...";
 
         await aplicarSelloSoftborbtYFinalizar(currentUser.nombre, "credenciales");
       } catch (err) {
@@ -2292,11 +2363,6 @@
         btnFirma.disabled = false;
         btnFirma.innerText = "Validar y Firmar";
       }
-    }
-
-    function obtenerQRBase64() {
-      const img = document.getElementById('imgQRGenerated');
-      return (img && img.src) ? img.src : "";
     }
 
     function guardarRecetaPromesa() {
@@ -2332,6 +2398,7 @@
           medicoNombre: currentUser.nombre,
           medicoEspecialidad: currentUser.cargoEsp,
           medicoCedula: String(currentUser.cedula).trim(),
+          registroSenescyt: String(currentUser.registroSenescyt || "").trim(),
           medicoCelular: String(document.getElementById('medicoCelular').value || "").trim(),
           signedPdfBase64: signedPdfBase64 || ""
         };
@@ -2354,119 +2421,16 @@
       });
     }
 
-    async function imprimirPDFLocal() {
-      if (!validarFormularioCompleto()) return;
-
-      const statusMsg = document.getElementById('statusMsg');
-      statusMsg.innerText = "⏳ Generando PDF en Drive para impresión nativa...";
-      statusMsg.className = "text-xs font-medium text-amber-400";
-
-      try {
-        let pdfUrl = currentSavedPdfUrl;
-        if (!pdfUrl) {
-          pdfUrl = await guardarRecetaPromesa();
-        }
-        statusMsg.innerText = "✅ Abriendo PDF para impresión...";
-        statusMsg.className = "text-xs font-medium text-emerald-400";
-
-        const printWindow = window.open(pdfUrl, '_blank');
-        if (printWindow) {
-          printWindow.focus();
-          setTimeout(() => { printWindow.print(); }, 1000);
-        } else {
-          alert("Por favor habilite las ventanas emergentes para abrir el PDF.");
-        }
-      } catch (err) {
-        console.error(err);
-        statusMsg.innerText = "❌ Error al generar PDF para impresión.";
-        statusMsg.className = "text-xs font-medium text-rose-400";
-      }
-    }
-
-    function validarFormularioCompleto() {
-      if (!verificarSustanciasControladas()) {
-        alert("⛔ Esta receta contiene una sustancia psicotrópica o estupefaciente sujeta a fiscalización.");
-        return false;
-      }
-
-      const paciente = document.getElementById('pacienteNombre').value.trim();
-      const prescripcion = document.getElementById('prescripcionRx').value.trim();
-      const qr = obtenerQRBase64();
-
-      if (!paciente || !prescripcion) {
-        alert("Complete el nombre del paciente y la prescripción.");
-        return false;
-      }
-      if (!qr || !signedPdfBase64) {
-        alert("Debe validar y firmar la receta (.p12 o credenciales) antes de continuar.");
-        return false;
-      }
-      return true;
-    }
-
     function normalizarTelefonoEcuador(raw) {
       let num = String(raw || "").replace(/\D/g, '');
       if (num.startsWith("0")) num = "593" + num.substring(1);
       return num;
     }
 
-    async function enviarPorWhatsAppDirecto() {
-      if (!validarFormularioCompleto()) return;
-
-      let numTel = prompt("Ingrese el número celular del paciente para abrir el chat directo (Ej: 0987654321 o 593987654321):");
-      if (!numTel) return;
-      numTel = normalizarTelefonoEcuador(numTel);
-
-      const statusMsg = document.getElementById('statusMsg');
-      statusMsg.innerText = "⏳ Subiendo PDF firmado para WhatsApp...";
-      statusMsg.className = "text-xs font-medium text-amber-400";
-
-      try {
-        let pdfUrl = currentSavedPdfUrl;
-        if (!pdfUrl) {
-          pdfUrl = await guardarRecetaPromesa();
-        }
-
-        const nombreEmpresa = (currentEmpresa.config && currentEmpresa.config.razonSocial) || currentEmpresa.nombre;
-        const paciente = document.getElementById('pacienteNombre').value.trim();
-        const prescripcion = document.getElementById('prescripcionRx').value.trim();
-        const indicaciones = document.getElementById('indicacionesRx').value.trim();
-        const tieneAntimicrobianos = document.getElementById('chkAntimicrobiano').checked;
-        const cieResumen = obtenerCieCombinado();
-
-        let notaAntimicrobianoWA = "";
-        if (tieneAntimicrobianos) {
-          notaAntimicrobianoWA = `\n\n⚠️ *NOTA IMPORTANTE:* Esta receta contiene antimicrobianos (vigencia máxima de *3 días*).`;
-        }
-
-        const textoWA = `*${nombreEmpresa.toUpperCase()}*\n*RECETA MÉDICA DIGITAL*` +
-          (currentSecuencial ? `\n*N.º:* ${currentSecuencial}` : '') + `\n\n` +
-          `👤 *Paciente:* ${paciente}\n` +
-          `📅 *Fecha:* ${document.getElementById('fechaPrescripcion').value}\n` +
-          `🩺 *Diagnóstico:* ${document.getElementById('pacienteDiagnostico').value} (${cieResumen})\n\n` +
-          `💊 *Medicamento(s):*\n${prescripcion}\n\n` +
-          `📋 *Indicaciones:* ${indicaciones}` +
-          `${notaAntimicrobianoWA}\n\n` +
-          `📄 *Descargar Receta Oficial (PDF):*\n${pdfUrl}\n\n` +
-          `👨‍⚕️ *Especialista:* Dr. ${currentUser.nombre}\n` +
-          `🎖️ *Especialidad:* ${currentUser.cargoEsp}\n` +
-          `📞 *Contacto:* ${document.getElementById('medicoCelular').value || 'N/A'}\n\n` +
-          `_Receta homologada conforme al AM 00031-2020 MSP_`;
-
-        statusMsg.innerText = "✅ Abriendo WhatsApp...";
-        statusMsg.className = "text-xs font-medium text-emerald-400";
-
-        window.open(`https://wa.me/${numTel}?text=${encodeURIComponent(textoWA)}`, '_blank');
-      } catch (err) {
-        console.error(err);
-        statusMsg.innerText = "❌ Error al generar el enlace de WhatsApp.";
-        statusMsg.className = "text-xs font-medium text-rose-400";
-      }
-    }
-
     function limpiarFormulario() {
       document.getElementById('pacienteNombre').value = '';
       document.getElementById('pacienteCedula').value = '';
+      document.getElementById('pacienteFechaNac').value = '';
       document.getElementById('pacienteEdad').value = '';
       document.getElementById('cie11Codigo').value = '';
       document.getElementById('cie10Codigo').value = '';
@@ -2476,40 +2440,20 @@
       document.getElementById('indicacionesRx').value = '';
       document.getElementById('chkAntimicrobiano').checked = false;
       document.getElementById('notaAntimicrobiano').classList.add('hidden');
-      document.getElementById('alertaEdad').classList.add('hidden');
       document.getElementById('qrContainer').innerHTML = '<span class="text-[9px] text-slate-500 text-center no-print">Presione \'Validar y Firmar\'</span>';
       document.getElementById('firmaTexto').classList.add('hidden');
       document.getElementById('badgeSecuencialActual').classList.add('hidden');
       document.getElementById('badgeSecuencialActual').innerText = '';
+      document.getElementById('linkVerPdfRecienGuardado').classList.add('hidden');
+      document.getElementById('linkVerPdfRecienGuardado').href = '#';
+      document.getElementById('statusMsg').innerText = '';
+      document.getElementById('btnAbrirFirma').disabled = false;
       setCie10Status('', 'text-slate-400');
       verificarSustanciasControladas();
       currentSavedPdfUrl = null;
       draftPdfBytes = null;
       signedPdfBase64 = null;
       currentSecuencial = "";
-    }
-
-    function enviarReceta(event) {
-      event.preventDefault();
-      if (!validarFormularioCompleto()) return;
-
-      const statusMsg = document.getElementById('statusMsg');
-      const btnGuardar = document.getElementById('btnGuardar');
-
-      statusMsg.innerText = "⏳ Guardando receta y PDF firmado en Google Sheets y Drive...";
-      statusMsg.className = "text-xs font-medium text-amber-400";
-      btnGuardar.disabled = true;
-
-      guardarRecetaPromesa().then(() => {
-        statusMsg.innerText = `✅ ¡Receta médica ${currentSecuencial} guardada correctamente!`;
-        statusMsg.className = "text-xs font-medium text-emerald-400";
-        btnGuardar.disabled = false;
-      }).catch(err => {
-        console.error(err);
-        statusMsg.innerText = "❌ Error al guardar en el servidor.";
-        statusMsg.className = "text-xs font-medium text-rose-400";
-        btnGuardar.disabled = false;
-      });
     }
 
     function cargarHistorialRecetas() {
@@ -2607,7 +2551,11 @@
       const r = recetasCache[idx];
       if (!r) return;
 
-      if (!confirm(`¿Seguro que desea ANULAR la receta ${r.secuencial || ''} de ${r.paciente}?\nEl PDF se marcará en diagonal como "RECETA ANULADA".`)) {
+      const motivo = prompt(`¿Desea Anular la receta ${r.secuencial || ''} de ${r.paciente}?\nEscriba el motivo de la anulación:`);
+      if (motivo === null) return;
+      const motivoLimpio = motivo.trim();
+      if (!motivoLimpio) {
+        alert("⚠️ Debe escribir un motivo para poder anular la receta.");
         return;
       }
 
@@ -2623,6 +2571,8 @@
           clientSheetId: currentEmpresa.clientSheetId,
           rowIndex: r.rowIndex,
           fileId: r.fileId || "",
+          motivoAnulacion: motivoLimpio,
+          anuladoPor: currentUser ? currentUser.nombre : "",
           idCarpeta: extraerDriveId(cfg.idCarpeta),
           empresaNombre: cfg.razonSocial || currentEmpresa.nombre,
           empresaLogo: cfg.logoGithub || currentEmpresa.logoUrl || DEFAULT_BPV_LOGO_URL,
@@ -2648,7 +2598,8 @@
             const nombreEmpresa = cfg.razonSocial || currentEmpresa.nombre;
             const msgAnulada = `*${nombreEmpresa.toUpperCase()}*\n🚫 *AVISO DE RECETA ANULADA*\n\n` +
               `Estimado/a *${r.paciente}*,\n` +
-              `Le informamos que la receta ${r.secuencial ? '*' + r.secuencial + '* ' : ''}emitida el *${formatearFechaLimpia(r.fecha)}* por *Dr. ${r.medico}* ha sido *ANULADA* y no es válida para dispensación.\n\n` +
+              `Le informamos que la receta ${r.secuencial ? '*' + r.secuencial + '* ' : ''}emitida el *${formatearFechaLimpia(r.fecha)}* por *Dr. ${r.medico}* ha sido *ANULADA*.\n` +
+              `*Motivo:* ${motivoLimpio}\n\n` +
               (resData.pdfUrl ? `📄 *Constancia PDF (ANULADA):*\n${resData.pdfUrl}` : '');
             window.open(`https://wa.me/${numTel}?text=${encodeURIComponent(msgAnulada)}`, '_blank');
           }
